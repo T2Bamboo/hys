@@ -1,0 +1,14 @@
+{
+  "name": "hys",
+  "private": true,
+  "workspaces": [
+    "desktop"
+  ],
+  "scripts": {
+    "dev": "bun run --cwd desktop desktop:dev",
+    "build": "bun run --cwd desktop desktop:build",
+    "typecheck": "tsc -b desktop",
+    "test": "bun test ./desktop/src",
+    "dev:api": "cargo run --locked --manifest-path desktop/src-tauri/Cargo.toml --bin gateway_server"
+  }
+}
