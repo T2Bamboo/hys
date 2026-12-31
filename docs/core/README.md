@@ -28,7 +28,14 @@ bun install
 bun run dev
 ```
 
-Để tạo ứng dụng debug, chạy `bun run build --debug --bundles app`. Tệp ứng dụng nằm ở `desktop/src-tauri/target/debug/bundle/macos/Hys.app`. [Cài CLI](../cli/README.md#cài-lệnh-trên-macos)
+## Đóng gói trên macOS
+
+| Bản | Lệnh từ gốc repo | Đường dẫn ứng dụng |
+| --- | --- | --- |
+| Release | `bun run build --bundles app` | `desktop/src-tauri/target/release/bundle/macos/hys.app` |
+| Debug | `bun run build --debug --bundles app` | `desktop/src-tauri/target/debug/bundle/macos/hys.app` |
+
+Tauri lấy tên gói từ [cấu hình macOS](../../desktop/src-tauri/tauri.macos.conf.json). Tệp thực thi trong gói cũng dùng tên `hys`. [Cài CLI](../cli/README.md#cài-lệnh-trên-macos)
 
 ## Kiểm thử
 

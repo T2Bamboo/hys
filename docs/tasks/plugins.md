@@ -15,9 +15,9 @@
 
 ## Danh mục và phát hành
 
-- [x] Mở **Browse repo** trong Hys.app, chọn Hys Midnight trong danh mục trên GitHub và xem trước màu nền.
+- [x] Mở **Browse repo** trong hys.app, chọn Hys Midnight trong danh mục trên GitHub và xem trước màu nền.
 - [x] Duyệt danh mục `T2Bamboo/hys-plugins`, cài riêng hai item, đối chiếu từng entry với commit công khai và thử gỡ rồi hoàn tác.
-- [x] Chặn mạng cho Hys.app và kiểm tra `status.show` cùng nền Midnight `#252525` từ hai item thuộc cùng repo.
+- [x] Chặn mạng cho hys.app và kiểm tra `status.show` cùng nền Midnight `#252525` từ hai item thuộc cùng repo.
 - [x] Thử ID trùng, đường dẫn sai, thiếu tên, loại gói sai và cập nhật một gói độc lập trong kiểm thử Rust.
 - [x] Sau khi chuyển repo sang T2Bamboo, thử cài Hys Status và Hys Midnight từ commit `0e9a5a0` bằng CLI và xác nhận cả hai có `active: true` trong cấu hình tạm.
 
@@ -26,7 +26,7 @@
 - [x] Cấu hình `hys.json`, CLI và ứng dụng cùng dùng một thư mục. Mở thư mục hoặc SSH vẫn đi qua luồng mở terminal.
 - [x] Cài plugin, xem trước theme local trong hộp thoại Preview và đổi qua lại giữa Hys Midnight với giao diện đã chuyển trong ứng dụng macOS. PID của shell giữ nguyên.
 - [x] Kiểm thử lệnh, hủy đăng ký, nạp lại, kích hoạt lỗi, ưu tiên màu và profile, Telex, tab, pane.
-- [x] Mở Hys.app khi chặn mạng cho tiến trình thử. Hộp thoại hiển thị đúng hai nhóm Scripts và Themes. Lệnh `status.show` hiện thông báo và Midnight áp dụng nền `#252525`.
+- [x] Mở hys.app khi chặn mạng cho tiến trình thử. Hộp thoại hiển thị đúng hai nhóm Scripts và Themes. Lệnh `status.show` hiện thông báo và Midnight áp dụng nền `#252525`.
 
 ## Đồng bộ và phục hồi
 
