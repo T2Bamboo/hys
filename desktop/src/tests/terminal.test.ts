@@ -129,7 +129,7 @@ test('tabs select the active shell and close it once', () => {
 test('update notifications link to the Hys release page', () => {
   dispatch(updateAvailable('0.2.0', 'New release', '', true));
   const markup = renderCurrentState(Notifications);
-  expect(markup).toContain('https://github.com/2noScript/hys/releases');
+  expect(markup).toContain('https://github.com/T2Bamboo/hys/releases');
   expect(markup).not.toContain('Restart');
   expect(store.getState().ui.updateVersion).toBe('0.2.0');
 });

@@ -26,4 +26,4 @@ hys theme use 2noScript/hys-plugins --name hys-midnight
 
 The CLI and app share `hys.json` and `hys.lock`. Run `hys config path` to find the profile, `hys sync --locked` to restore pinned versions, or `hys rollback` to undo the last change. See the [CLI setup, plugin examples and API](../docs/hys-extensions.md).
 
-Choose **Hys → Hys Releases…** for manual desktop updates from [2noScript/hys](https://github.com/2noScript/hys/releases).
+Choose **Hys → Hys Releases…** for manual desktop updates from [T2Bamboo/hys](https://github.com/T2Bamboo/hys/releases).

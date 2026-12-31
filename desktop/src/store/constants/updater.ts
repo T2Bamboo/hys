@@ -1,4 +1,4 @@
-export const HYS_RELEASES = 'https://github.com/2noScript/hys/releases';
+export const HYS_RELEASES = 'https://github.com/T2Bamboo/hys/releases';
 export const UPDATE_INSTALL = 'UPDATE_INSTALL';
 export const UPDATE_AVAILABLE = 'UPDATE_AVAILABLE';
 
