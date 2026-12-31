@@ -24,6 +24,6 @@ hys plugin add T2Bamboo/hys-plugins --name hys-midnight
 hys theme use T2Bamboo/hys-plugins --name hys-midnight
 ```
 
-The CLI and app share `hys.json` and `hys.lock`. Run `hys config path` to find the profile, `hys sync --locked` to restore pinned versions, or `hys rollback` to undo the last change. See the [CLI setup, plugin examples and API](../docs/hys-extensions.md).
+The CLI and app share `hys.json` and `hys.lock`. Run `hys config path` to find the profile, `hys sync --locked` to restore pinned versions, or `hys rollback` to undo the last change. See the [CLI setup](../docs/cli/README.md), [plugin examples and API](../docs/plugins/README.md) or [full documentation](../docs/README.md).
 
 Choose **Hys → Hys Releases…** for manual desktop updates from [T2Bamboo/hys](https://github.com/T2Bamboo/hys/releases).
