@@ -1,15 +1,17 @@
-import {forwardRef, useEffect, useRef} from 'react';
+import {forwardRef, useEffect, useRef, type CSSProperties} from 'react';
 
 import Mousetrap from 'mousetrap';
 import stylis from 'stylis';
 
 import type {HyperState, HyperProps, HyperDispatch} from '../types/hyper';
+import defaults from '../config/defaults.json';
 import * as uiActions from '../store/actions/ui';
 import {getRegisteredKeys, getCommandHandler, shouldPreventDefault} from './command-registry';
 import type Terms from '../components/terminal/terms';
 import {connect} from '../plugins/decorators';
 import {useVibrancy} from '../plugins/host';
 
+import SettingsDialog from '../components/settings/settings-dialog';
 import {HeaderContainer} from '../components/title-bar/header-container';
 import NotificationsContainer from '../components/notifications/notifications-container';
 import TermsContainer from '../components/terminal/terms-container';
@@ -20,7 +22,8 @@ const Hyper = forwardRef<HTMLDivElement, HyperProps>((props, ref) => {
   const {execCommand, lastConfigUpdate} = props;
   // Hyper lets the native material draw the backdrop. Painting the theme here
   // as well would tint the entire window a second time.
-  const backgroundColor = useVibrancy() ? 'transparent' : props.backgroundColor;
+  const vibrant = useVibrancy();
+  const backgroundColor = vibrant ? 'transparent' : props.backgroundColor;
   const terms = useRef<Terms | null>(null);
 
   useEffect(() => {
@@ -32,7 +35,7 @@ const Hyper = forwardRef<HTMLDivElement, HyperProps>((props, ref) => {
       }
     };
     const mousetrap = new Mousetrap(captureTarget as unknown as HTMLElement);
-    mousetrap.stopCallback = event => event.isComposing || event.keyCode === 229;
+    mousetrap.stopCallback = event => event.target instanceof Element && Boolean(event.target.closest('dialog')) || event.isComposing || event.keyCode === 229;
     for (const [shortcut, command] of Object.entries(getRegisteredKeys())) {
       mousetrap.bind(shortcut, event => {
         Object.assign(event, {catched: true});
@@ -81,19 +84,28 @@ const Hyper = forwardRef<HTMLDivElement, HyperProps>((props, ref) => {
   };
 
   const {isMac: isMac_, customCSS, uiFontFamily, borderColor, maximized, fullScreen} = props;
+  const palette = {
+    '--hys-background': props.backgroundColor,
+    '--hys-foreground': props.foregroundColor,
+    '--hys-border': borderColor,
+    '--hys-primary': props.cursorColor,
+    '--hys-primary-foreground': props.cursorAccentColor
+  } as CSSProperties;
+  const customBackground = props.backgroundColor !== defaults.settings.backgroundColor;
   const borderWidth = isMac_ ? '' : `${maximized ? '0' : '1'}px`;
   stylis.set({prefix: false});
   return (
-    <div id="hyper" ref={ref}>
+    <div id="hyper" ref={ref} style={palette} data-custom-background={customBackground || undefined}>
       <div
         style={{fontFamily: uiFontFamily, borderColor, borderWidth, backgroundColor}}
         className={`hyper_main ${isMac_ && 'hyper_mainRounded'} ${fullScreen ? 'fullScreen' : ''}`}
       >
         <HeaderContainer />
-        <TermsContainer ref_={onTermsRef} />
+        <TermsContainer ref_={onTermsRef} vibrant={vibrant} />
         {props.customInnerChildren}
       </div>
 
+      <SettingsDialog />
       <NotificationsContainer />
 
       {props.customChildren}
@@ -106,7 +118,7 @@ const Hyper = forwardRef<HTMLDivElement, HyperProps>((props, ref) => {
             left: 0;
             right: 0;
             bottom: 0;
-            border: 1px solid #333;
+            border: 1px solid var(--hys-border);
           }
 
           .hyper_mainRounded {
@@ -135,6 +147,9 @@ const mapStateToProps = (state: HyperState) => {
     borderColor: state.ui.borderColor,
     activeSession: state.sessions.activeUid,
     backgroundColor: state.ui.backgroundColor,
+    foregroundColor: state.ui.foregroundColor,
+    cursorColor: state.ui.cursorColor,
+    cursorAccentColor: state.ui.cursorAccentColor,
     maximized: state.ui.maximized,
     fullScreen: state.ui.fullScreen,
     lastConfigUpdate: state.ui._lastUpdate

@@ -13,10 +13,10 @@ const StyleSheet = forwardRef<HTMLStyleElement, StyleSheetProps>((props, ref) =>
       ::-webkit-scrollbar-thumb {
         -webkit-border-radius: 10px;
         border-radius: 10px;
-        background: ${borderColor};
+        background: var(--hys-scrollbar-thumb, ${borderColor});
       }
       ::-webkit-scrollbar-thumb:window-inactive {
-        background: ${borderColor};
+        background: var(--hys-scrollbar-thumb, ${borderColor});
       }
     `}</style>
   );

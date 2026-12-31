@@ -119,9 +119,9 @@ fn current_dir(pid: u32) -> Option<PathBuf> {
             .output()
             .ok()?;
         let paths = String::from_utf8(output.stdout).ok()?;
-        return paths
+        paths
             .lines()
-            .find_map(|line| line.strip_prefix('n').map(PathBuf::from));
+            .find_map(|line| line.strip_prefix('n').map(PathBuf::from))
     }
     #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     {
@@ -430,11 +430,13 @@ pub fn run() {
     // for a dedicated native window.
     let mut context = tauri::generate_context!();
     context.config_mut().app.windows[0].visible = false;
-    let mut requests = OpenRequests::default();
-    requests.pending = env::args()
-        .skip(1)
-        .filter(|arg| !arg.is_empty() && !arg.starts_with('-'))
-        .collect();
+    let requests = OpenRequests {
+        pending: env::args()
+            .skip(1)
+            .filter(|arg| !arg.is_empty() && !arg.starts_with('-'))
+            .collect(),
+        ..Default::default()
+    };
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .manage(Sessions::default())
@@ -478,10 +480,10 @@ pub fn run() {
             terminal_close,
             terminal_window_defaults,
             terminal_window,
-            extensions::hyper_config,
+            extensions::hys_config,
             extensions::open_config,
-            extensions::legacy_config,
-            extensions::save_import,
+            extensions::extension_action,
+            extensions::recover_extensions,
             extensions::vibrancy,
             extensions::install_plugins,
             extensions::finish_plugin_install

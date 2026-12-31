@@ -20,11 +20,6 @@ export type ColorMap = {
 };
 
 type rootConfigOptions = {
-  /**
-   * if `true` (default), Hyper will update plugins every 5 hours
-   * you can also set it to a custom time e.g. `1d` or `2h`
-   */
-  autoUpdatePlugins: boolean | string;
   /** if `true` hyper will be set as the default protocol client for SSH */
   defaultSSHApp: boolean;
   /** if `true` hyper will not check for updates */
@@ -210,35 +205,14 @@ export type configOptions = rootConfigOptions &
     }[];
   };
 
+// Resolved settings sent to the renderer and to compatibility hooks.
 export type rawConfig = {
-  config?: configOptions;
-  /**
-   * a list of plugins to fetch and install from npm
-   * format: [@org/]project[#version]
-   * examples:
-   *   `hyperpower`
-   *   `@company/project`
-   *   `project#1.0.1`
-   */
-  plugins?: string[];
-  /** Package names to skip without changing their order or removing installed files. */
-  disabledPlugins?: string[];
-  /**
-   * in development, you can create a directory under
-   * `plugins/local/` and include it here
-   * to load it and avoid it being `npm install`ed
-   */
-  localPlugins?: string[];
-  /**
-   * Example
-   * 'window:devtools': 'cmd+alt+o',
-   */
-  keymaps?: {[k: string]: string | string[]};
+  config?: Partial<configOptions>;
+  keymaps?: Record<string, string | string[]>;
 };
 
-export type parsedConfig = {
-  config: configOptions;
-  plugins: string[];
-  localPlugins: string[];
-  keymaps: Record<string, string[]>;
+export type LegacyConfig = rawConfig & {
+  plugins?: string[];
+  localPlugins?: string[];
+  disabledPlugins?: string[];
 };

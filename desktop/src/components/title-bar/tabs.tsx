@@ -3,7 +3,8 @@ import {forwardRef} from 'react';
 import type {TabsProps} from '../../types/hyper';
 import {decorate, getTabProps} from '../../plugins/decorators';
 
-import DropdownButton from './new-tab';
+import {VscSettingsGear} from 'react-icons/vsc';
+import {showSettings} from '../../plugins/manager';
 import Tab_ from './tab';
 
 const Tab = decorate(Tab_, 'Tab');
@@ -45,7 +46,15 @@ const Tabs = forwardRef<HTMLElement, TabsProps>((props, ref) => {
           )}
         </>
       ) : null}
-      <DropdownButton {...props} tabsVisible={tabs.length > 1} />
+      <button
+        type="button" className="settings_trigger" title="Settings" aria-label="Settings" aria-haspopup="dialog"
+        style={tabs.length > 1 ? {borderColor} : {position: 'absolute', right: 0}}
+        onMouseDown={event => event.preventDefault()}
+        onDoubleClick={event => event.stopPropagation()}
+        onClick={showSettings}
+      >
+        <VscSettingsGear size={16} aria-hidden="true" />
+      </button>
       {props.customChildren}
 
       <style>{`
@@ -54,7 +63,7 @@ const Tabs = forwardRef<HTMLElement, TabsProps>((props, ref) => {
           height: 34px;
           line-height: 34px;
           vertical-align: middle;
-          color: #9b9b9b;
+          color: var(--hys-muted-foreground);
           cursor: default;
           position: relative;
           -webkit-user-select: none;
@@ -68,9 +77,23 @@ const Tabs = forwardRef<HTMLElement, TabsProps>((props, ref) => {
           display: none;
         }
 
+        .settings_trigger {
+          display: grid;
+          place-items: center;
+          flex: none;
+          width: 44px;
+          height: 34px;
+          border: solid transparent;
+          border-width: 0 0 1px 1px;
+          background: transparent;
+          color: var(--hys-foreground);
+          cursor: pointer;
+          -webkit-app-region: no-drag;
+        }
+
         .tabs_title {
           text-align: center;
-          color: #fff;
+          color: var(--hys-foreground);
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
@@ -95,7 +118,7 @@ const Tabs = forwardRef<HTMLElement, TabsProps>((props, ref) => {
           position: absolute;
           width: 76px;
           bottom: 0;
-          border-color: #ccc;
+          border-color: var(--hys-border);
           border-bottom-style: solid;
           border-bottom-width: 1px;
         }

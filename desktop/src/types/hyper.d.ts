@@ -177,7 +177,7 @@ export type NotificationsProps = NotificationsConnectedProps & extensionProps;
 
 import type Terms from '../components/terminal/terms';
 import type {TermsConnectedProps} from '../components/terminal/terms-container';
-export type TermsProps = TermsConnectedProps & extensionProps & {ref_: (terms: Terms | null) => void};
+export type TermsProps = TermsConnectedProps & extensionProps & {vibrant?: boolean; ref_: (terms: Terms | null) => void};
 
 export type StyleSheetProps = {
   backgroundColor: string;

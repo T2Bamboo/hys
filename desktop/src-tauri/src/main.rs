@@ -4,5 +4,7 @@ mod extensions;
 mod terminal;
 
 fn main() {
-    terminal::run();
+    if !extensions::cli::handle() {
+        terminal::run();
+    }
 }

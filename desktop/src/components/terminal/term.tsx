@@ -57,6 +57,7 @@ const getTermOptions = (props: TermProps): ITerminalOptions => {
     macOptionIsMeta: props.modifierKeys.altIsMeta,
     scrollback: props.scrollback,
     cursorStyle: CURSOR_STYLES[props.cursorShape],
+    cursorInactiveStyle: props.cursorShape === 'BEAM' ? 'bar' : 'outline',
     cursorBlink: props.cursorBlink,
     fontFamily: props.fontFamily,
     fontSize: props.fontSize,

@@ -177,7 +177,7 @@ const Header = forwardRef<HTMLElement, HeaderProps>((props, ref) => {
         }
 
         .header_windowHeaderWithBorder {
-          border-color: #ccc;
+          border-color: var(--hys-border);
           border-bottom-style: solid;
           border-bottom-width: 1px;
         }
@@ -192,7 +192,7 @@ const Header = forwardRef<HTMLElement, HeaderProps>((props, ref) => {
           height: 34px;
           padding: 12px 15px 12px 15px;
           -webkit-app-region: no-drag;
-          color: #fff;
+          color: var(--hys-foreground);
           opacity: 0.5;
           shape-rendering: crispEdges;
         }
@@ -244,11 +244,11 @@ const Header = forwardRef<HTMLElement, HeaderProps>((props, ref) => {
         }
 
         .header_closeWindow:hover {
-          color: #fe354e;
+          color: var(--hys-destructive);
         }
 
         .header_closeWindow:active {
-          color: #fe354e;
+          color: var(--hys-destructive);
         }
       `}</style>
     </header>

@@ -5,6 +5,7 @@ import {getConfig, install, reload} from '../config/config';
 import {activate, appModules, modules, transform} from '../plugins/hooks';
 import {commands, host, requireHost, resetHost, sessions, useVibrancy, win} from '../plugins/host';
 import {loadPlugin} from '../plugins/loader';
+import {getCommands, runCommand, stopPlugins} from '../plugins/api';
 import {parseHyperConfig} from '../config/import-hyper';
 import {bindTextReplacement} from '../runtime/ime';
 import Client from '../runtime/rpc-client';
@@ -25,6 +26,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  stopPlugins();
   clearMocks();
   activate([]);
   store.setState(store.getInitialState(), true);
@@ -63,7 +65,7 @@ test('window creation runs once while each plugin reload replaces app and render
   const defaults = {title: 'Hys', width: 1020, height: 680, alwaysOnTop: false, resizable: true};
   const requests: unknown[] = [];
   mockIPC((cmd, payload) => {
-    if (cmd === 'hyper_config') return {settings: {config: {fontSize: 17}}, packages: [pkg]};
+    if (cmd === 'hys_config') return {settings: {config: {fontSize: 17}}, packages: [pkg]};
     if (cmd === 'terminal_window_defaults') return defaults;
     if (cmd === 'terminal_window') {
       events.push('native');
@@ -144,7 +146,7 @@ test('failed updates preserve the current theme and command across a reload', as
   const decisions: unknown[] = [];
   let source = '';
   mockIPC((command, payload) => {
-    if (command === 'hyper_config') return active;
+    if (command === 'hys_config') return active;
     if (command === 'install_plugins') {
       return {id: 'pending', config: {...active, packages: [packageSource('theme', source, false)]}};
     }
@@ -182,11 +184,11 @@ test('an update publishes before activation, runs package code once and rejects 
     if (command === 'install_plugins') return {id: 'next', config};
     if (command === 'finish_plugin_install') {
       expect(payload).toEqual({id: 'next', commit: true});
-      if (stale) throw new Error('hyper.json changed');
+      if (stale) throw new Error('hys.json changed');
       events.push('commit');
-    } else if (command === 'hyper_config') return config;
+    } else if (command === 'hys_config') return config;
   });
-  await expect(install()).rejects.toThrow('hyper.json changed');
+  await expect(install()).rejects.toThrow('hys.json changed');
   expect(events).toEqual(['load']);
   expect(modules).toHaveLength(0);
   stale = false;
@@ -242,7 +244,7 @@ test('migrated config runs first for app hooks and keeps its local position in R
 test('legacy exports respect the primary Hyper decorator and the extension registry', () => {
   for (const name of ['onRendererUnload', 'decorateStyleSheet', 'decorateSearchBox', 'mapHyperState', 'mapHyperDispatch']) {
     const source = 'exports.' + name + ' = () => true;';
-    expect(() => loadPlugin(packageSource(name, source), host, 'darwin')).toThrow('No Hyper extension');
+    expect(() => loadPlugin(packageSource(name, source), host, 'darwin')).toThrow('No Hyper plugin');
     const pkg = packageSource(name, source + 'exports.onWindow = () => {};');
     expect(loadPlugin(pkg, host, 'darwin').hooks[name]()).toBe(true);
   }
@@ -496,6 +498,93 @@ test('a missing shell retries on a fresh IPC channel and retains the configured 
     expect(attempts[1].cwd).toBe('/tmp');
     expect(attempts[1].shell).toBeUndefined();
     expect(warning).toHaveBeenCalledTimes(1);
+  } finally {
+    warning.mockRestore();
+  }
+});
+
+test('Hys themes update independently of native command activation and cleanup', async () => {
+  const events: string[] = [];
+  Object.assign(window, {events});
+  const pkg = {
+    native: true, name: 'test/status', local: false,
+    files: {
+      'package.json': '{"version":"1.0.0"}',
+      'dist/index.cjs': `
+        exports.activate = hys => {
+          window.events.push('start');
+          hys.commands.register('status.show', () => window.events.push('hit'));
+          return () => window.events.push('stop');
+        };
+      `
+    }
+  };
+  const initial = {
+    revision: 'one',
+    settings: {config: {cursorColor: '#fff', profiles: [{name: 'default', config: {foregroundColor: '#eee'}}]}},
+    theme: {backgroundColor: '#252525', cursorColor: '#000', foregroundColor: '#333', colors: {cyan: '#00eeee'}},
+    packages: [pkg]
+  };
+  let next: Partial<typeof initial> = initial;
+  mockIPC(cmd => cmd === 'hys_config' ? next : undefined);
+  await reload();
+  expect(getConfig()).toMatchObject({
+    backgroundColor: '#252525', cursorColor: '#fff', foregroundColor: '#eee',
+    colors: {cyan: '#00eeee', blue: '#65adff'}
+  });
+  next = {...next, theme: {...initial.theme, backgroundColor: '#123'}};
+  await reload();
+  expect(getConfig().backgroundColor).toBe('#123');
+  next = {...next, theme: undefined};
+  await reload();
+  expect(getConfig()).toMatchObject({
+    backgroundColor: '#181818', cursorColor: '#fff', foregroundColor: '#eee',
+    colors: {cyan: '#36b5ba', blue: '#65adff'}
+  });
+  expect(getCommands()).toEqual(['status.show']);
+  expect(runCommand('status.show')).toBeTrue();
+  await Promise.resolve();
+  await reload(true);
+  next = {...next, revision: 'two', packages: []};
+  await reload();
+  expect(runCommand('status.show')).toBeFalse();
+  expect(events).toEqual(['start', 'hit', 'start', 'stop', 'stop']);
+});
+
+test('a broken Hys activation leaves the working commands intact and rolls back only its revision', async () => {
+  const events: string[] = [];
+  Object.assign(window, {events});
+  const pkg = (code: string) => ({
+    native: true, local: true, name: 'local:probe',
+    files: {'package.json': '{"version":"1.0.0"}', 'dist/index.cjs': code}
+  });
+  const good = {revision: 'good', settings: {}, packages: [
+    pkg("exports.activate = h => h.commands.register('probe.run', () => window.events.push('hit'))")
+  ]};
+  const broken = pkg("exports.activate = h => {window.events.push('fail'); throw Error('broken')}");
+  let next = good;
+  const warning = spyOn(console, 'warn').mockImplementation(() => {});
+  try {
+    mockIPC((cmd, payload) => {
+      if (cmd === 'hys_config') return next;
+      if (cmd === 'recover_extensions') {
+        events.push('recover ' + (payload as {revision: string}).revision);
+        next = good;
+        return true;
+      }
+    });
+    await reload();
+    next = {...good, packages: [broken]};
+    await reload();
+    await reload();
+    expect(runCommand('probe.run')).toBeTrue();
+    await Promise.resolve();
+    next = {...next, revision: 'bad'};
+    await reload();
+    expect(runCommand('probe.run')).toBeTrue();
+    await Promise.resolve();
+    expect(events).toEqual(['fail', 'hit', 'fail', 'recover bad', 'hit']);
+    expect(warning).toHaveBeenCalledWith('Rolled back plugins', expect.stringContaining('broken'), '');
   } finally {
     warning.mockRestore();
   }

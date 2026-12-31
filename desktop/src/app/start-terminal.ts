@@ -1,3 +1,4 @@
+import {stopPlugins} from '../plugins/api';
 import {MOVE_TAB} from '../store/constants/tabs';
 import {isTauri} from '@tauri-apps/api/core';
 import {getCurrentWindow} from '@tauri-apps/api/window';
@@ -212,11 +213,12 @@ export async function startTerminal(mount: () => void) {
     setInterval(() => void config.reload(), 2500);
     document.addEventListener('mousedown', event => {
       if (event.button === 0 && event.target instanceof Element &&
-          event.target.closest('.header_header') && !event.target.closest('.new_tab, .tab_tab, button, svg')) {
+          event.target.closest('.header_header') && !event.target.closest('.tab_tab, button, svg')) {
         void getCurrentWindow().startDragging();
       }
     });
     window.addEventListener('pagehide', () => {
+      stopPlugins();
       lifecycle('onRendererUnload', modules);
       lifecycle('onUnload', appModules);
     });

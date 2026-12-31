@@ -3,6 +3,7 @@
 import Immutable from 'seamless-immutable';
 import type {Immutable as ImmutableType} from 'seamless-immutable';
 
+import defaults from '../../config/defaults.json';
 import {CONFIG_LOAD, CONFIG_RELOAD} from '../constants/config';
 import {NOTIFICATION_MESSAGE, NOTIFICATION_DISMISS} from '../constants/notifications';
 import {
@@ -35,18 +36,18 @@ const allowedBells = new Set(['SOUND', 'false', false]);
 const allowedHamburgerMenuValues = new Set([true, false, ''] as const);
 const allowedWindowControlsValues = new Set([true, false, 'left']);
 
-// Populate `config-default.js` from this :)
+const {settings} = defaults;
 const initial: uiState = Immutable<Mutable<uiState>>({
   cols: null,
   rows: null,
   scrollback: 1000,
   activeUid: null,
-  cursorColor: '#F81CE5',
-  cursorAccentColor: '#000',
-  cursorShape: 'BLOCK',
+  cursorColor: settings.cursorColor,
+  cursorAccentColor: settings.cursorAccentColor,
+  cursorShape: 'BEAM',
   cursorBlink: false,
-  borderColor: '#333',
-  selectionColor: 'rgba(248,28,229,0.3)',
+  borderColor: settings.borderColor,
+  selectionColor: settings.selectionColor,
   fontSize: 12,
   padding: '12px 14px',
   fontFamily: 'Menlo, "DejaVu Sans Mono", "Lucida Console", monospace',
@@ -63,24 +64,7 @@ const initial: uiState = Immutable<Mutable<uiState>>({
   termCSS: '',
   openAt: {},
   resizeAt: 0,
-  colors: {
-    black: '#000000',
-    red: '#C51E14',
-    green: '#1DC121',
-    yellow: '#C7C329',
-    blue: '#0A2FC4',
-    magenta: '#C839C5',
-    cyan: '#20C5C6',
-    white: '#C7C7C7',
-    lightBlack: '#686868',
-    lightRed: '#FD6F6B',
-    lightGreen: '#67F86F',
-    lightYellow: '#FFFA72',
-    lightBlue: '#6A76FB',
-    lightMagenta: '#FD7CFC',
-    lightCyan: '#68FDFE',
-    lightWhite: '#FFFFFF'
-  },
+  colors: {...settings.colors},
   activityMarkers: {},
   notifications: {
     font: false,
@@ -89,8 +73,8 @@ const initial: uiState = Immutable<Mutable<uiState>>({
     message: false
   },
   fullScreen: false,
-  foregroundColor: '#fff',
-  backgroundColor: '#000',
+  foregroundColor: settings.foregroundColor,
+  backgroundColor: settings.backgroundColor,
   maximized: false,
   updateVersion: null,
   updateNotes: null,

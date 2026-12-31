@@ -3,7 +3,8 @@ import {LogicalPosition} from '@tauri-apps/api/dpi';
 import {getCurrentWindow} from '@tauri-apps/api/window';
 import {invoke} from '@tauri-apps/api/core';
 import {HYS_RELEASES} from '../store/constants/updater';
-import {importHyper} from '../config/config';
+import {getCommands, runCommand} from '../plugins/api';
+import {showExtensions} from '../plugins/manager';
 import {store} from '../store/configure-store';
 import {win} from '../plugins/host';
 import {appModules, transform} from '../plugins/hooks';
@@ -116,9 +117,10 @@ export async function updateMenu() {
       command('Reset Zoom', 'zoom:reset'), command('Full Screen', 'window:toggleFullScreen')
     ]},
     {label: 'Plugins', submenu: [
-      {label: 'Import Hyper Settings & Plugins', click: () => void importHyper()},
+      {label: 'Manage Plugins & Themes…', click: showExtensions},
       {label: 'Local Plugins', click: () => void invoke('open_config', {folder: true})},
-      command('Install / Update Plugins', 'plugins:update'), command('Reload Plugins', 'window:reload')
+      command('Reload Plugins', 'window:reload'),
+      ...getCommands().map(id => ({label: id, click: () => runCommand(id)}))
     ]},
     {label: 'Window', submenu: [
       {role: 'minimize'}, command('Next Tab', 'tab:next'), command('Previous Tab', 'tab:prev'),

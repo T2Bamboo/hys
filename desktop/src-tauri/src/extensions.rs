@@ -1,5 +1,19 @@
-use serde::Serialize;
-use serde_json::Value;
+mod catalog;
+pub mod cli;
+mod github;
+mod manager;
+mod package;
+mod store;
+
+use package::*;
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use store::State;
+type Result<T, E = String> = std::result::Result<T, E>;
+fn io_error(error: std::io::Error) -> String {
+    error.to_string()
+}
+
 use std::{
     collections::{BTreeMap, HashSet},
     fs,
@@ -8,7 +22,6 @@ use std::{
     sync::Mutex,
     time::Instant,
 };
-use tauri::Manager;
 use tauri_plugin_opener::OpenerExt;
 
 static INSTALL: Mutex<()> = Mutex::new(());
@@ -41,35 +54,40 @@ pub struct Config {
     path: PathBuf,
     settings: Value,
     packages: Vec<Package>,
+    extensions: Vec<manager::Item>,
+    legacy: Vec<manager::LegacyItem>,
+    theme: Value,
+    revision: String,
+    migration_available: bool,
+    compatibility: bool,
 }
 
 #[derive(Serialize)]
 struct Package {
     name: String,
     local: bool,
+    native: bool,
     files: BTreeMap<String, String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     error: Option<String>,
 }
 
-fn directory(app: &tauri::AppHandle) -> Result<PathBuf, String> {
-    let root = app.path().app_config_dir().map_err(|e| e.to_string())?;
-    fs::create_dir_all(root.join("plugins/local")).map_err(|e| e.to_string())?;
-    let config = root.join("hyper.json");
-    if !config.exists() {
-        fs::write(config, include_str!("../../src/config/defaults.json"))
-            .map_err(|e| e.to_string())?;
+fn directory() -> Result<PathBuf> {
+    if let Some(value) = std::env::var_os("HYS_CONFIG_DIR") {
+        let root = PathBuf::from(value);
+        if !root.is_absolute() {
+            return Err("HYS_CONFIG_DIR must be an absolute path".into());
+        }
+        return Ok(root);
     }
-    Ok(root)
+    let identifier = "com.2noscript.hys";
+    Ok(dirs::config_dir()
+        .ok_or("Cannot locate application support directory")?
+        .join(identifier))
 }
 
-fn settings(root: &Path) -> Result<Value, String> {
-    let bytes = fs::read(root.join("hyper.json")).map_err(|e| e.to_string())?;
-    let settings: Value = serde_json::from_slice(&bytes).map_err(|e| format!("hyper.json: {e}"))?;
-    if !settings["config"].is_object() {
-        return Err("hyper.json requires a config object".into());
-    }
-    Ok(settings)
+fn settings(root: &Path) -> Result<Value> {
+    Ok(store::read(root)?.config)
 }
 
 fn package_spec(spec: &str) -> Result<(&str, String), String> {
@@ -135,39 +153,6 @@ fn sources(
         }
     }
     Ok(())
-}
-
-fn legacy_paths(app: &tauri::AppHandle) -> Result<(PathBuf, PathBuf), String> {
-    let home = app.path().home_dir().map_err(|e| e.to_string())?;
-    let base = std::env::var_os("XDG_CONFIG_HOME")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| home.join(".config"))
-        .join("Hyper");
-    if base.join("hyper.json").exists() {
-        Ok((base.join("hyper.json"), base.join("plugins")))
-    } else {
-        Ok((home.join(".hyper.js"), home.join(".hyper_plugins")))
-    }
-}
-
-#[tauri::command]
-pub fn legacy_config(app: tauri::AppHandle) -> Result<String, String> {
-    fs::read_to_string(legacy_paths(&app)?.0).map_err(|e| e.to_string())
-}
-
-#[tauri::command]
-pub fn save_import(app: tauri::AppHandle, mut config: Value) -> Result<(), String> {
-    if !config["config"].is_object() {
-        return Err("Missing Hyper configuration".into());
-    }
-    let root = directory(&app)?;
-    let path = root.join("hyper.json");
-    config["useHyperPlugins"] = Value::Bool(true);
-    let temp = root.join(format!("{}.tmp", uuid::Uuid::new_v4()));
-    let bytes = serde_json::to_vec_pretty(&config).map_err(|e| e.to_string())?;
-    fs::write(&temp, bytes).map_err(|e| e.to_string())?;
-    fs::copy(&path, root.join("hyper.before-import.json")).map_err(|e| e.to_string())?;
-    fs::rename(temp, path).map_err(|e| e.to_string())
 }
 
 #[cfg(target_os = "macos")]
@@ -275,12 +260,7 @@ fn package_list(settings: &Value, key: &str) -> Result<Vec<(String, String)>, St
     Ok(list)
 }
 
-fn read_config(
-    root: &Path,
-    settings: Value,
-    modules: &Path,
-    legacy: Option<&Path>,
-) -> Result<Config, String> {
+fn read_config(root: &Path, settings: Value, modules: &Path) -> Result<Config, String> {
     let disabled: HashSet<_> = package_list(&settings, "disabledPlugins")?
         .into_iter()
         .map(|(name, _)| name)
@@ -295,34 +275,33 @@ fn read_config(
             if disabled.contains(name.as_str()) {
                 continue;
             }
-            let mut path = folder.join(&name);
-            let mut dependencies = modules.to_owned();
-            if let Some(base) = legacy {
-                if !path.is_dir() {
-                    path = base
-                        .join(if local { "local" } else { "node_modules" })
-                        .join(&name);
-                    dependencies = base.join("node_modules");
-                }
-            }
+            let path = folder.join(&name);
+            let dependencies = modules;
             // Keep failed packages in order so the renderer can reuse the previous
             // instance while still applying changes to other plugins.
-            let (files, error) = match package_files(&path, &dependencies) {
+            let (files, error) = match package_files(&path, dependencies) {
                 Ok(files) => (files, None),
                 Err(error) => (BTreeMap::new(), Some(error)),
             };
             packages.push(Package {
                 name,
                 local,
+                native: false,
                 files,
                 error,
             });
         }
     }
     Ok(Config {
-        path: root.join("hyper.json"),
+        path: root.join("hys.json"),
         settings,
         packages,
+        extensions: vec![],
+        legacy: vec![],
+        theme: Value::Null,
+        revision: String::new(),
+        migration_available: false,
+        compatibility: false,
     })
 }
 
@@ -336,27 +315,36 @@ fn active_modules(dir: &Path) -> Result<PathBuf, String> {
     Ok(live)
 }
 
-fn snapshot(
-    app: &tauri::AppHandle,
-    root: &Path,
-    settings: Value,
-    modules: &Path,
-) -> Result<Config, String> {
-    let legacy = if settings["useHyperPlugins"] == true {
-        Some(legacy_paths(app)?.1)
-    } else {
-        None
-    };
-    read_config(root, settings, modules, legacy.as_deref())
+#[tauri::command]
+pub async fn hys_config() -> Result<Config> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let root = directory()?;
+        let _guard = PENDING.lock().map_err(|e| e.to_string())?;
+        manager::snapshot(
+            &root,
+            &store::read(&root)?,
+            &active_modules(&root.join("plugins"))?,
+        )
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
-pub async fn hyper_config(app: tauri::AppHandle) -> Result<Config, String> {
+pub async fn recover_extensions(revision: String) -> Result<bool> {
     tauri::async_runtime::spawn_blocking(move || {
-        let root = directory(&app)?;
-        let _guard = PENDING.lock().map_err(|e| e.to_string())?;
-        let modules = active_modules(&root.join("plugins"))?;
-        snapshot(&app, &root, settings(&root)?, &modules)
+        let root = directory()?;
+        manager::recover(&root, &revision)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn extension_action(args: Vec<String>) -> Result<Value> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let root = directory()?;
+        manager::execute(&root, &args, &github::Github::new()?)
     })
     .await
     .map_err(|e| e.to_string())?
@@ -364,10 +352,14 @@ pub async fn hyper_config(app: tauri::AppHandle) -> Result<Config, String> {
 
 #[tauri::command]
 pub fn open_config(app: tauri::AppHandle, folder: bool) -> Result<(), String> {
-    let path = directory(&app)?.join(if folder {
-        "plugins/local"
+    let root = directory()?;
+    if !root.join("hys.json").exists() {
+        store::read(&root)?;
+    }
+    let path = root.join(if folder {
+        "extensions/local"
     } else {
-        "hyper.json"
+        "hys.json"
     });
     app.opener()
         .open_path(path.to_string_lossy(), None::<&str>)
@@ -438,17 +430,14 @@ fn download(mut command: Command, staging: &Path, specs: &[String]) -> Result<()
 fn check_settings(root: &Path, expected: &Value) -> Result<(), String> {
     if settings(root)? != *expected {
         return Err(
-            "hyper.json changed during installation. Run Install / Update Plugins again.".into(),
+            "hys.json changed during installation. Run Install / Update Plugins again.".into(),
         );
     }
     Ok(())
 }
 
 #[tauri::command]
-pub async fn install_plugins(
-    app: tauri::AppHandle,
-    window: tauri::WebviewWindow,
-) -> Result<Candidate, String> {
+pub async fn install_plugins(window: tauri::WebviewWindow) -> Result<Candidate, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let busy = "An installation is already running";
         let _lock = INSTALL.try_lock().map_err(|_| busy)?;
@@ -463,9 +452,13 @@ pub async fn install_plugins(
             // A WebView closed during validation. A late reply cannot commit a new ID.
             pending.take();
         }
-        let root = directory(&app)?;
+        let root = directory()?;
         let original = settings(&root)?;
-        let requested = package_list(&original, "plugins")?;
+        if !original["compatibility"].is_object() {
+            return Err("Legacy plugin support is disabled".into());
+        }
+        fs::create_dir_all(root.join("plugins/local")).map_err(io_error)?;
+        let requested = package_list(&original["compatibility"], "plugins")?;
         let specs: Vec<_> = requested.iter().map(|(_, spec)| spec.clone()).collect();
         let id = uuid::Uuid::new_v4().to_string();
         let staging = root.join("plugins").join(format!(".install-{id}"));
@@ -484,7 +477,7 @@ pub async fn install_plugins(
                 return Err(format!("{name}: npm did not install the requested package"));
             }
         }
-        let config = snapshot(&app, &root, install.settings.clone(), &modules)?;
+        let config = manager::snapshot(&root, &store::read(&root)?, &modules)?;
         check_settings(&root, &install.settings)?;
         install.created = Instant::now();
         *PENDING.lock().map_err(|e| e.to_string())? = Some(install);
@@ -524,11 +517,7 @@ pub async fn finish_plugin_install(
             .take_if(|p| p.id == id && p.owner == window.label())
             .ok_or("Plugin installation expired")?;
         if commit {
-            publish(
-                &directory(window.app_handle())?,
-                &install.staging,
-                &install.settings,
-            )?;
+            publish(&directory()?, &install.staging, &install.settings)?;
         }
         Ok(())
     })
@@ -549,6 +538,7 @@ fn package_names_and_versions() {
 
 #[cfg(test)]
 mod tests {
+    mod native;
     use super::*;
     use serde_json::json;
 
@@ -580,7 +570,7 @@ mod tests {
         }
 
         fn configure(&self, config: &Value) {
-            fs::write(self.0.join("hyper.json"), config.to_string()).unwrap();
+            fs::write(self.0.join("hys.json"), config.to_string()).unwrap();
         }
     }
 
@@ -603,9 +593,9 @@ mod tests {
             fs::create_dir_all(&folder).unwrap();
             fs::write(folder.join("index.js"), "exports.onApp = () => {}").unwrap();
         }
-        let mut config = json!({"config": {}, "plugins": ["b", "@team/a#1.0", "b"], "localPlugins": ["probe", "probe"]});
+        let mut config = json!({"schemaVersion":1,"settings":{},"config": {}, "plugins": ["b", "@team/a#1.0", "b"], "localPlugins": ["probe", "probe"]});
         let names = |config: &Value| {
-            read_config(root, config.clone(), &modules, None)
+            read_config(root, config.clone(), &modules)
                 .unwrap()
                 .packages
                 .into_iter()
@@ -630,16 +620,16 @@ mod tests {
         fs::create_dir(dir.join(".previous")).unwrap();
         fs::write(dir.join(".previous/version"), "v1").unwrap();
         let live = active_modules(&dir).unwrap();
-        let original = json!({"config": {}, "plugins": ["a"]});
+        let original = json!({"schemaVersion":1,"settings":{},"config": {}, "plugins": ["a"]});
         profile.configure(&original);
         let staging = dir.join("staged");
         assert!(publish(root, &staging, &original).is_err());
         assert_eq!(fs::read_to_string(live.join("version")).unwrap(), "v1");
         fs::create_dir_all(staging.join("node_modules")).unwrap();
-        profile.configure(&json!({"config": {}, "plugins": ["b"]}));
+        profile.configure(&json!({"schemaVersion":1,"settings":{},"config": {}, "plugins": ["b"]}));
         assert!(publish(root, &staging, &original)
             .unwrap_err()
-            .contains("hyper.json changed"));
+            .contains("hys.json changed"));
         assert_eq!(fs::read_to_string(live.join("version")).unwrap(), "v1");
     }
 
@@ -660,18 +650,18 @@ mod tests {
                 json!({"name": "probe", "version": version, "scripts": {"postinstall": "exit 1"}});
             fs::write(source.join("package.json"), manifest.to_string()).unwrap();
             fs::write(source.join("index.js"), "exports.decorateConfig = c => c").unwrap();
-            let config = json!({"config": {}, "plugins": [format!("probe@{version}")]});
+            let config = json!({"schemaVersion":1,"settings":{},"config": {}, "plugins": [format!("probe@{version}")]});
             profile.configure(&config);
             let staging = dir.join(version);
             fs::create_dir(&staging).unwrap();
             download(npm, &staging, &[format!("file:{}", source.display())]).unwrap();
             publish(root, &staging, &config).unwrap();
-            let loaded = read_config(root, config, &live, None).unwrap();
+            let loaded = read_config(root, config, &live).unwrap();
             let installed: Value =
                 serde_json::from_str(&loaded.packages[0].files["package.json"]).unwrap();
             assert_eq!(installed["version"], version);
         }
-        let config = json!({"config": {}, "plugins": []});
+        let config = json!({"schemaVersion":1,"settings":{},"config": {}, "plugins": []});
         profile.configure(&config);
         let empty = dir.join("empty");
         fs::create_dir(&empty).unwrap();

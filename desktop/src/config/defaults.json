@@ -1,5 +1,6 @@
 {
-  "config": {
+  "schemaVersion": 1,
+  "settings": {
     "updateChannel": "stable",
     "fontSize": 12,
     "fontFamily": "Menlo, \"DejaVu Sans Mono\", Consolas, \"Lucida Console\", monospace",
@@ -8,14 +9,14 @@
     "lineHeight": 1,
     "letterSpacing": 0,
     "scrollback": 1000,
-    "cursorColor": "rgba(248,28,229,0.8)",
-    "cursorAccentColor": "#000",
-    "cursorShape": "BLOCK",
+    "cursorColor": "#36b5ba",
+    "cursorAccentColor": "#142a2b",
+    "cursorShape": "BEAM",
     "cursorBlink": false,
-    "foregroundColor": "#fff",
-    "backgroundColor": "#000",
-    "selectionColor": "rgba(248,28,229,0.3)",
-    "borderColor": "#333",
+    "foregroundColor": "#d8d8d8",
+    "backgroundColor": "#181818",
+    "selectionColor": "rgba(54,181,186,0.3)",
+    "borderColor": "#363636",
     "css": "",
     "termCSS": "",
     "workingDirectory": "",
@@ -24,23 +25,23 @@
     "padding": "12px 14px",
     "colors": {
       "black": "#000000",
-      "red": "#C51E14",
-      "green": "#1DC121",
-      "yellow": "#C7C329",
-      "blue": "#0A2FC4",
-      "magenta": "#C839C5",
-      "cyan": "#20C5C6",
-      "white": "#C7C7C7",
-      "lightBlack": "#686868",
-      "lightRed": "#FD6F6B",
-      "lightGreen": "#67F86F",
-      "lightYellow": "#FFFA72",
-      "lightBlue": "#6A76FB",
-      "lightMagenta": "#FD7CFC",
-      "lightCyan": "#68FDFE",
+      "red": "#f87171",
+      "green": "#61d6a1",
+      "yellow": "#f6c453",
+      "blue": "#65adff",
+      "magenta": "#b19bff",
+      "cyan": "#36b5ba",
+      "white": "#ccc",
+      "lightBlack": "#9d9d9d",
+      "lightRed": "#f584a0",
+      "lightGreen": "#a5d683",
+      "lightYellow": "#ffdf92",
+      "lightBlue": "#97c8ff",
+      "lightMagenta": "#e3a1fc",
+      "lightCyan": "#75dce0",
       "lightWhite": "#FFFFFF",
-      "limeGreen": "#32CD32",
-      "lightCoral": "#F08080"
+      "limeGreen": "#a5d683",
+      "lightCoral": "#f78d67"
     },
     "shell": "",
     "shellArgs": [
@@ -58,20 +59,14 @@
     "webLinksActivationKey": "",
     "disableLigatures": true,
     "disableAutoUpdates": false,
-    "autoUpdatePlugins": true,
     "preserveCWD": true,
     "screenReaderMode": false,
-    "imageSupport": true,
-    "defaultProfile": "default",
-    "profiles": [
-      {
-        "name": "default",
-        "config": {}
-      }
-    ]
+    "imageSupport": true
   },
+  "defaultProfile": "default",
+  "profiles": [{ "name": "default", "settings": {} }],
   "plugins": [],
-  "localPlugins": [],
-  "disabledPlugins": [],
+  "themes": [],
+  "theme": null,
   "keymaps": {}
 }

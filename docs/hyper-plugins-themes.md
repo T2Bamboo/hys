@@ -1,10 +1,12 @@
 # Checklist chuyển Hyper sang Hys Desktop bằng Rust/Tauri
 
+> Tài liệu này ghi lại giai đoạn chuyển từ Hyper. Xem [Hys Plugins](hys-extensions.md) để dùng `hys.json`, chuyển cấu hình Hys cũ và cài plugin, theme từ GitHub.
+
 **Mục tiêu** — Chạy Hyper như một ứng dụng terminal trong `desktop/`. Mở Hys vào shell, dùng tab, chia pane, profile, phím tắt, plugin và theme theo cách người dùng Hyper đang dùng. Mã nguồn tham chiếu là `hyper/` tại commit `890a332e`. Bản Electron chạy thử trên máy là Hyper 3.4.1.
 
 **Trạng thái trên macOS** — Hys mở trực tiếp vào shell. Rust quản lý PTY, React và xterm hiển thị terminal. Zustand quản lý `ui`, `sessions` và `termGroups`. Plugin cũ có thể gọi `window.store.getState()`, `dispatch()` và `subscribe()`. Xem [store](../desktop/src/store/configure-store.ts) và [lớp tích hợp hook](../desktop/src/plugins/hooks.ts).
 
-**Cách chạy** — Từ thư mục gốc, dùng `bun install`, sau đó `bun run dev`. Chọn **Plugins → Import Hyper Settings & Plugins** để nhập `hyper.json` hoặc phần cấu hình tĩnh trong `.hyper.js`. Hys sao lưu cấu hình hiện tại vào `hyper.before-import.json`. Mỗi lần nhập sẽ cập nhật bản sao này. Chọn **Hys → Settings…** để mở cấu hình Hys. Các lệnh khác nằm trong [README](../desktop/README.md).
+**Cách chạy** — Từ thư mục gốc, dùng `bun install`, sau đó `bun run dev`. Chọn **Plugins → Import Hyper Settings & Plugins** để nhập `hyper.json` hoặc phần cấu hình tĩnh trong `.hyper.js`. Hys sao lưu cấu hình hiện tại vào `hyper.before-import.json`. Mỗi lần nhập sẽ cập nhật bản sao này. Chọn **Hys → Settings… → General → Open hys.json** để mở cấu hình Hys. Các lệnh khác nằm trong [README](../desktop/README.md).
 
 **Phạm vi tương thích** — Các gói CommonJS đáng tin cậy chạy trong WebView và có quyền truy cập phiên terminal. Rust cung cấp tệp gói và dependency, tối đa 8 MiB mỗi gói kèm dependency. Sau khi nhập, `useHyperPlugins` cho phép đọc gói đã cài bên Hyper nếu Hys thiếu gói đó. Plugin cần Node đầy đủ, addon native hoặc API Electron ngoài [các API đã hỗ trợ](../desktop/src/plugins/host.ts) vẫn cần port. Tệp cấu hình có logic JavaScript động cần xuất thành JSON trước khi nhập.
 

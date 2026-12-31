@@ -6,7 +6,9 @@ import {flushSync} from 'react-dom';
 import {HYS_RELEASES} from '../store/constants/updater';
 import {popupContextMenu, popupMenu} from '../app/menu';
 import type {MainEvents, RendererEvents, sessionExtraOptions} from '../types/common';
-import {getConfig, decorateValue, reload, install} from '../config/config';
+import {runCommand} from '../plugins/api';
+import {showExtensions, showSettings} from '../plugins/manager';
+import {getConfig, decorateValue, reload} from '../config/config';
 import {appModules, transform} from '../plugins/hooks';
 import {commands, createWindow, sessions} from '../plugins/host';
 import notify from '../app/notify';
@@ -207,6 +209,7 @@ export default class Client {
   }
 
   private async command(command: string) {
+    if (runCommand(command)) return;
     const [group, action, ...suffix] = command.split(':');
     const profile = suffix.length ? suffix.join(':') : undefined;
     const key = group + ':' + action;
@@ -221,7 +224,7 @@ export default class Client {
     } else if (key === 'window:close') {
       await getCurrentWindow().close();
     } else if (key === 'window:preferences') {
-      await invoke('open_config', {folder: false});
+      showSettings();
     } else if (key === 'window:minimize') {
       await getCurrentWindow().minimize();
     } else if (key === 'window:zoom') {
@@ -234,7 +237,7 @@ export default class Client {
     } else if (key === 'window:reloadFull') {
       location.reload();
     } else if (key === 'plugins:update') {
-      await install();
+      showExtensions();
     } else if (key === 'window:hamburgerMenu') {
       await popupMenu();
     } else {

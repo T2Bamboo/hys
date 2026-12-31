@@ -78,7 +78,7 @@ export default class Terms extends React.Component<React.PropsWithChildren<Terms
             activeSession: this.props.activeSession,
             sessions: this.props.sessions,
             scrollback: this.props.scrollback,
-            backgroundColor: this.props.backgroundColor,
+            backgroundColor: this.props.vibrant ? 'transparent' : this.props.backgroundColor,
             foregroundColor: this.props.foregroundColor,
             borderColor: this.props.borderColor,
             selectionColor: this.props.selectionColor,
@@ -136,13 +136,12 @@ export default class Terms extends React.Component<React.PropsWithChildren<Terms
         <style>{`
           .terms_terms {
             position: absolute;
-            clip-path: var(--hys-terminal-clip, none);
             margin-top: 34px;
             top: 0;
             right: 0;
             left: 0;
             bottom: 0;
-            color: #fff;
+            color: var(--hys-foreground);
           }
 
           .terms_termsShifted {

@@ -51,8 +51,8 @@ const Tab = forwardRef<HTMLLIElement, TabProps>((props, ref) => {
 
       <style>{`
         .tab_tab {
-          color: #ccc;
-          border-color: #ccc;
+          color: var(--hys-secondary-foreground);
+          border-color: var(--hys-border);
           border-bottom-width: 1px;
           border-bottom-style: solid;
           border-left-width: 1px;
@@ -63,7 +63,7 @@ const Tab = forwardRef<HTMLLIElement, TabProps>((props, ref) => {
         }
 
         .tab_tab:hover {
-          color: #ccc;
+          color: var(--hys-secondary-foreground);
         }
 
         .tab_first {
@@ -77,19 +77,19 @@ const Tab = forwardRef<HTMLLIElement, TabProps>((props, ref) => {
         }
 
         .tab_active {
-          color: #fff;
+          color: var(--hys-foreground);
           border-bottom-width: 0;
         }
         .tab_active:hover {
-          color: #fff;
+          color: var(--hys-foreground);
         }
 
         .tab_hasActivity {
-          color: #50e3c2;
+          color: var(--hys-primary);
         }
 
         .tab_hasActivity:hover {
-          color: #50e3c2;
+          color: var(--hys-primary);
         }
 
         .tab_text {
@@ -127,19 +127,19 @@ const Tab = forwardRef<HTMLLIElement, TabProps>((props, ref) => {
           width: 14px;
           height: 14px;
           border-radius: 100%;
-          color: #e9e9e9;
+          color: var(--hys-foreground);
           opacity: 0;
           transform: scale(0.95);
         }
 
         .tab_icon:hover {
-          background-color: rgba(255, 255, 255, 0.13);
-          color: #fff;
+          background-color: var(--hys-hover);
+          color: var(--hys-foreground);
         }
 
         .tab_icon:active {
-          background-color: rgba(255, 255, 255, 0.1);
-          color: #909090;
+          background-color: var(--hys-hover);
+          color: var(--hys-muted-foreground);
         }
 
         .tab_tab:hover .tab_icon {

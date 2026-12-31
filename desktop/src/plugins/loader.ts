@@ -1,11 +1,13 @@
+import {loadNative} from './api';
 import {availableExtensions} from './extensions';
 import type {Plugin} from './hooks';
 
-export type Package = {name: string; local: boolean; error?: string; files: Record<string, string>};
+export type Package = {native?: boolean; name: string; local: boolean; error?: string; files: Record<string, string>};
 
 // Resolve only files shipped with this configured package and explicit host modules.
 export function loadPlugin(pkg: Package, host: Record<string, unknown>, platform: string): Plugin {
   if (pkg.error) throw new Error(pkg.error);
+  if (pkg.native) return loadNative(pkg);
   const {files, name, local} = pkg;
   const metadata = JSON.parse(files['package.json'] || '{}');
   const cache = new Map<string, {exports: unknown}>();
@@ -60,7 +62,7 @@ export function loadPlugin(pkg: Package, host: Record<string, unknown>, platform
     if (typeof value === 'function') hooks[key] = value.bind(raw);
   }
   if (!Object.keys(hooks).some(key => availableExtensions.has(key))) {
-    throw new Error('No Hyper extension exported');
+    throw new Error('No Hyper plugin hooks exported');
   }
   if (hooks.mapHyperTermState) hooks.mapHyperState = hooks.mapHyperTermState;
   if (hooks.mapHyperTermDispatch) hooks.mapHyperDispatch = hooks.mapHyperTermDispatch;

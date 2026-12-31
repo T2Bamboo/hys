@@ -1,8 +1,8 @@
 import JSON5 from 'json5';
-import type {rawConfig} from '../types/config';
+import type {LegacyConfig} from '../types/config';
 
 // Import the literal object of Hyper 3 configs without executing a user's startup script.
-export function parseHyperConfig(source: string): rawConfig {
+export function parseHyperConfig(source: string): LegacyConfig {
   const marker = /^\s*module\.exports\s*=\s*/m.exec(source);
   let literal = marker ? source.slice(marker.index + marker[0].length) : source;
   literal = literal.replace(/}\s*;\s*(?:\/\/[^\n]*\s*)*$/, '}');

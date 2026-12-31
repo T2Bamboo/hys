@@ -5,6 +5,7 @@ export type Plugin = {
   name: string;
   version: string;
   local: boolean;
+  start?: (api: import('./api').HysApi) => void | (() => void);
   // Hyper packages export arbitrary JavaScript functions. Check results at the boundary.
   hooks: Record<string, (...args: unknown[]) => unknown>;
 };

@@ -1,6 +1,27 @@
+:root {
+  --hys-foreground: #d8d8d8;
+  --hys-border: #363636;
+  --hys-panel: #262626;
+  --hys-input: #1e1e1e;
+  --hys-secondary: #2e2e2e;
+  --hys-secondary-foreground: #ccc;
+  --hys-muted-foreground: #9d9d9d;
+  --hys-hover: #353535;
+  --hys-scrollbar-thumb: #424242;
+  --hys-destructive: #f87171;
+}
+#hyper[data-custom-background] {
+  --hys-panel: var(--hys-background);
+  --hys-input: color-mix(in srgb, var(--hys-foreground) 9%, transparent);
+  --hys-secondary: var(--hys-input);
+  --hys-secondary-foreground: var(--hys-foreground);
+  --hys-muted-foreground: color-mix(in srgb, var(--hys-foreground) 75%, transparent);
+  --hys-hover: color-mix(in srgb, var(--hys-foreground) 15%, transparent);
+  --hys-scrollbar-thumb: var(--hys-border);
+}
 body {
   background: transparent;
-  color: #fff;
+  color: var(--hys-foreground);
   font: 13px system-ui, sans-serif;
   overflow: hidden;
 }
@@ -15,9 +36,9 @@ body {
   bottom: 20px;
   max-width: min(480px, 80vw);
   z-index: 10000;
-  color: #eee;
-  background: #232327;
-  border: 1px solid #555;
+  color: var(--hys-foreground);
+  background: var(--hys-panel);
+  border: 1px solid var(--hys-border);
   border-radius: 8px;
   padding: 12px 16px;
   overflow-wrap: anywhere;
