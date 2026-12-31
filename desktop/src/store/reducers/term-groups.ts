@@ -7,8 +7,7 @@ import {MOVE_TAB} from '../constants/tabs';
 import {getRootGroups} from '../selectors';
 import type {SessionAddAction} from '../constants/sessions';
 import {TERM_GROUP_EXIT, TERM_GROUP_RESIZE} from '../constants/term-groups';
-import type {ITermGroup, ITermState, ITermGroups, ITermGroupReducer, Mutable} from '../../types/hyper';
-import {decorateTermGroupsReducer} from '../../plugins/hooks';
+import type {ITermGroup, ITermState, ITermGroups, ITermGroupReducer, Mutable} from '../../types/hys';
 import findBySession from '../find-by-session';
 
 const MIN_SIZE = 0.05;
@@ -151,7 +150,7 @@ const replaceParent = (state: ITermState, parent: ITermGroup, child: ITermGroup)
     // a root group, so we need to set it up as such:
     const newSessions = state.activeSessions.without(parent.uid).set(child.uid, state.activeSessions[parent.uid]);
 
-    // Root insertion order is the tab order exposed to Hyper plugins. Promote
+    // Root insertion order determines tab order. Promote
     // the remaining pane in its parent's slot, even if it was created later.
     const entries = Object.entries(state.termGroups)
       .filter(([uid]) => uid !== child.uid)
@@ -254,4 +253,4 @@ const reducer: ITermGroupReducer = (state = initialState, action) => {
   }
 };
 
-export default decorateTermGroupsReducer(reducer);
+export default reducer;

@@ -1,9 +1,9 @@
 import {INIT} from '../constants';
-import type {HyperDispatch} from '../../types/hyper';
+import type {HysDispatch} from '../../types/hys';
 import rpc from '../../runtime/rpc';
 
 export default function init() {
-  return (dispatch: HyperDispatch) => {
+  return (dispatch: HysDispatch) => {
     dispatch({
       type: INIT,
       effect: () => {

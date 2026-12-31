@@ -1,4 +1,4 @@
-import type {HyperState, HyperDispatch} from '../../types/hyper';
+import type {HysState, HysDispatch} from '../../types/hys';
 import {
   resizeSession,
   sendSessionData,
@@ -10,9 +10,9 @@ import {
 import {openContextMenu} from '../../store/actions/ui';
 import Terms from './terms';
 import {getRootGroups} from '../../store/selectors';
-import {connect} from '../../plugins/decorators';
+import {connect} from '../../store/connect';
 
-const mapStateToProps = (state: HyperState) => {
+const mapStateToProps = (state: HysState) => {
   const {sessions} = state.sessions;
   return {
     sessions,
@@ -58,7 +58,7 @@ const mapStateToProps = (state: HyperState) => {
   };
 };
 
-const mapDispatchToProps = (dispatch: HyperDispatch) => {
+const mapDispatchToProps = (dispatch: HysDispatch) => {
   return {
     onData(uid: string, data: string) {
       dispatch(sendSessionData(uid, data));
@@ -91,7 +91,7 @@ const mapDispatchToProps = (dispatch: HyperDispatch) => {
   };
 };
 
-const TermsContainer = connect(mapStateToProps, mapDispatchToProps)(Terms, 'Terms');
+const TermsContainer = connect(mapStateToProps, mapDispatchToProps)(Terms);
 
 export default TermsContainer;
 

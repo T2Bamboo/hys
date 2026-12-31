@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import {EventEmitter} from 'events';
 import {Channel, invoke, isTauri} from '@tauri-apps/api/core';
 import {getCurrentWindow} from '@tauri-apps/api/window';
@@ -8,9 +9,7 @@ import {popupContextMenu, popupMenu} from '../app/menu';
 import type {MainEvents, RendererEvents, sessionExtraOptions} from '../types/common';
 import {runCommand} from '../plugins/api';
 import {showExtensions, showSettings} from '../plugins/manager';
-import {getConfig, decorateValue, reload} from '../config/config';
-import {appModules, transform} from '../plugins/hooks';
-import {commands, createWindow, sessions} from '../plugins/host';
+import {getConfig, reload} from '../config/config';
 import notify from '../app/notify';
 import {parseSSHUrl} from './ssh-url';
 
@@ -91,6 +90,7 @@ class Session extends EventEmitter {
 }
 
 export default class Client {
+  private sessions = new Map<string, Session>();
   emitter = new EventEmitter();
   on<K extends keyof RendererEvents>(name: K, listener: (data: RendererEvents[K]) => void) {
     this.emitter.on(name, listener);
@@ -153,49 +153,47 @@ export default class Client {
     }
     const profile = extra.profile || window.profileName;
     const cfg = getConfig(profile);
-    const active = extra.activeUid ? sessions.get(extra.activeUid) as Session : undefined;
+    const active = extra.activeUid ? this.sessions.get(extra.activeUid) : undefined;
     if (extra.splitDirection && !active) return;
     const inherit = !extra.cwd && cfg.preserveCWD !== false && active?.profile === profile;
     const context = await invoke<SessionContext>('terminal_context', {
       inheritFrom: inherit ? active.uid : null,
       cwd: extra.cwd || cfg.workingDirectory || ''
     });
-    const options = decorateValue('decorateSessionOptions', {
+    const session = new Session({
       ...extra, uid: context.uid, profile, shell: extra.shell || cfg.shell,
       shellArgs: extra.shellArgs || cfg.shellArgs,
       cwd: context.cwd, cols: extra.cols || 80, rows: extra.rows || 24
     });
-    const HostSession = transform('decorateSessionClass', Session, [], appModules);
-    const session = new HostSession({...options, uid: context.uid});
     const decoder = new TextDecoder();
     const handleOutput = (message: Output) => {
       if (message.type === 'ready') {
         session.shell = message.shell;
         session.pty = {pid: message.pid};
         // The user may close the pane while Rust is spawning its child.
-        if (extra.splitDirection && extra.activeUid && !sessions.has(extra.activeUid)) {
+        if (extra.splitDirection && extra.activeUid && !this.sessions.has(extra.activeUid)) {
           void session.destroy().catch(error => notify('Terminal exit', String(error)));
           return;
         }
-        sessions.set(session.uid, session);
+        this.sessions.set(session.uid, session);
         session.prependListener('data', data => this.emitter.emit('session data', data));
         // A different tab can start or produce output while this PTY is opening.
         if (onFirstData) session.once('data', () => onFirstData(session.uid));
         session.prependOnceListener('exit', () => {
-          if (sessions.delete(session.uid)) this.emitter.emit('session exit', {uid: session.uid});
+          if (this.sessions.delete(session.uid)) this.emitter.emit('session exit', {uid: session.uid});
         });
         flushSync(() => this.emitter.emit('session add', {...session.options, ...message}));
       } else if (message.type === 'exit') {
         const tail = decoder.decode();
-        if (tail && sessions.has(session.uid)) session.emit('data', session.uid + tail);
+        if (tail && this.sessions.has(session.uid)) session.emit('data', session.uid + tail);
         session.finish();
-      } else if (sessions.has(session.uid)) {
-        // Hyper prefixes each decoded chunk with the session UUID.
+      } else if (this.sessions.has(session.uid)) {
+
         const text = decoder.decode(new Uint8Array(message.data), {stream: true});
         if (text) session.emit('data', session.uid + text);
       }
     };
-    const env = decorateValue('decorateEnv', {...context.env, ...cfg.env});
+    const env = {...context.env, ...cfg.env};
     const launch = {...session.options, uid: context.uid, env};
     try {
       await invoke('terminal_open', {options: launch, events: new Channel(handleOutput)});
@@ -220,7 +218,7 @@ export default class Client {
     } else if (shortcuts[key]) {
       this.emitter.emit(shortcuts[key], {profile});
     } else if (key === 'window:new') {
-      await createWindow(appModules, profile);
+      await invoke('terminal_window', {profile});
     } else if (key === 'window:close') {
       await getCurrentWindow().close();
     } else if (key === 'window:preferences') {
@@ -240,28 +238,24 @@ export default class Client {
       showExtensions();
     } else if (key === 'window:hamburgerMenu') {
       await popupMenu();
-    } else {
-      commands.emit('command ' + command);
     }
   }
 
   private async send(...[name, payload]: Message) {
-    const session = payload && typeof payload === 'object' && 'uid' in payload && payload.uid ? sessions.get(payload.uid) as Session | undefined : undefined;
+    const session = payload && typeof payload === 'object' && 'uid' in payload && payload.uid ? this.sessions.get(payload.uid) : undefined;
     switch (name) {
-      // Hyper routes the first tab through the same middleware as a new tab.
       case 'init': return this.init();
       case 'new': return this.open(payload);
       case 'command': return this.command(payload);
       case 'data': return session?.write(payload.data);
       case 'resize': return session?.resize(payload);
       case 'exit':
-        sessions.delete(payload.uid);
+        this.sessions.delete(payload.uid);
         return session?.exit();
       case 'close': return getCurrentWindow().close();
       case 'maximize': return getCurrentWindow().maximize();
       case 'unmaximize': return getCurrentWindow().unmaximize();
       case 'minimize': return getCurrentWindow().minimize();
-      // Hys uses manual releases. Keep the legacy plugin event functional.
       case 'quit and install': return openUrl(HYS_RELEASES);
       case 'open external': return openUrl(payload.url);
       case 'open hamburger menu': return popupMenu(payload);

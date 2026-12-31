@@ -22,19 +22,15 @@ export type Preview = {
   manifest: {kind: Installed['kind']; name: string; version: string};
   palette?: Record<string, string>;
 };
-export type LegacyItem = {name: string; enabled: boolean; suspended: boolean};
 
 export type SettingsSection = 'general' | 'appearance' | 'profiles' | 'plugins' | 'shortcuts';
 
 type Manager = {
-  legacy: LegacyItem[];
   section: SettingsSection | null;
   installed: Installed[];
-  migrationAvailable: boolean;
-  compatibility: boolean;
 };
 export const useExtensions = create<Manager>(() => ({
-  section: null, installed: [], legacy: [], migrationAvailable: false, compatibility: false
+  section: null, installed: []
 }));
 export const showSettings = () => useExtensions.setState({section: 'general'});
 export const showExtensions = () => useExtensions.setState({section: 'plugins'});

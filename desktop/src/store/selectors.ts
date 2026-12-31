@@ -1,8 +1,8 @@
 import {createSelector} from 'reselect';
 
-import type {HyperState} from '../types/hyper';
+import type {HysState} from '../types/hys';
 
-const getTermGroups = ({termGroups}: Pick<HyperState, 'termGroups'>) => termGroups.termGroups;
+const getTermGroups = ({termGroups}: Pick<HysState, 'termGroups'>) => termGroups.termGroups;
 export const getRootGroups = createSelector(getTermGroups, (termGroups) =>
   Object.keys(termGroups)
     .map((uid) => termGroups[uid])

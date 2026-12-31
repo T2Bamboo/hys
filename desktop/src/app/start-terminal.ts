@@ -2,9 +2,7 @@ import {stopPlugins} from '../plugins/api';
 import {MOVE_TAB} from '../store/constants/tabs';
 import {isTauri} from '@tauri-apps/api/core';
 import {getCurrentWindow} from '@tauri-apps/api/window';
-import {dispatch, pluginStore} from '../store/configure-store';
-import {lifecycle, requireHost} from '../plugins/host';
-import {appModules, modules} from '../plugins/hooks';
+import {dispatch} from '../store/configure-store';
 import {updateMenu} from './menu';
 import notify from './notify';
 import {loadConfig, reloadConfig} from '../store/actions/config';
@@ -16,9 +14,8 @@ import * as uiActions from '../store/actions/ui';
 import * as updaterActions from '../store/actions/updater';
 import rpc from '../runtime/rpc';
 import * as config from '../config/config';
-import * as plugins from '../plugins/decorators';
 
-Object.assign(window, {store: pluginStore, rpc, config, plugins});
+window.rpc = rpc;
 
 rpc.on('ready', () => {
   dispatch(init());
@@ -188,8 +185,7 @@ rpc.on('leave full screen', () => {
 
 
 export async function startTerminal(mount: () => void) {
-  Object.assign(window, {require: requireHost});
-  if (await config.reload() === 'redirected') return;
+  await config.reload();
   if (isTauri() && getCurrentWindow().label === 'main') {
     const current = getCurrentWindow();
     await current.show();
@@ -217,10 +213,6 @@ export async function startTerminal(mount: () => void) {
         void getCurrentWindow().startDragging();
       }
     });
-    window.addEventListener('pagehide', () => {
-      stopPlugins();
-      lifecycle('onRendererUnload', modules);
-      lifecycle('onUnload', appModules);
-    });
+    window.addEventListener('pagehide', stopPlugins);
   }
 }

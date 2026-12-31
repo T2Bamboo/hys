@@ -1,6 +1,6 @@
 import {forwardRef} from 'react';
 
-import type {StyleSheetProps} from '../../types/hyper';
+import type {StyleSheetProps} from '../../types/hys';
 
 const StyleSheet = forwardRef<HTMLStyleElement, StyleSheetProps>((props, ref) => {
   const {borderColor} = props;

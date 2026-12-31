@@ -3,13 +3,13 @@ import {forwardRef, useEffect, useRef, type CSSProperties} from 'react';
 import Mousetrap from 'mousetrap';
 import stylis from 'stylis';
 
-import type {HyperState, HyperProps, HyperDispatch} from '../types/hyper';
+import type {HysState, HysProps, HysDispatch} from '../types/hys';
 import defaults from '../config/defaults.json';
 import * as uiActions from '../store/actions/ui';
 import {getRegisteredKeys, getCommandHandler, shouldPreventDefault} from './command-registry';
 import type Terms from '../components/terminal/terms';
-import {connect} from '../plugins/decorators';
-import {useVibrancy} from '../plugins/host';
+import {connect} from '../store/connect';
+import {useVibrancy} from '../config/vibrancy';
 
 import SettingsDialog from '../components/settings/settings-dialog';
 import {HeaderContainer} from '../components/title-bar/header-container';
@@ -18,10 +18,8 @@ import TermsContainer from '../components/terminal/terms-container';
 
 const isMac = /Mac/.test(navigator.userAgent);
 
-const Hyper = forwardRef<HTMLDivElement, HyperProps>((props, ref) => {
+const Hys = forwardRef<HTMLDivElement, HysProps>((props, ref) => {
   const {execCommand, lastConfigUpdate} = props;
-  // Hyper lets the native material draw the backdrop. Painting the theme here
-  // as well would tint the entire window a second time.
   const vibrant = useVibrancy();
   const backgroundColor = vibrant ? 'transparent' : props.backgroundColor;
   const terms = useRef<Terms | null>(null);
@@ -95,24 +93,21 @@ const Hyper = forwardRef<HTMLDivElement, HyperProps>((props, ref) => {
   const borderWidth = isMac_ ? '' : `${maximized ? '0' : '1'}px`;
   stylis.set({prefix: false});
   return (
-    <div id="hyper" ref={ref} style={palette} data-custom-background={customBackground || undefined}>
+    <div id="hys" ref={ref} style={palette} data-custom-background={customBackground || undefined}>
       <div
         style={{fontFamily: uiFontFamily, borderColor, borderWidth, backgroundColor}}
-        className={`hyper_main ${isMac_ && 'hyper_mainRounded'} ${fullScreen ? 'fullScreen' : ''}`}
+        className={`hys_main ${isMac_ && 'hys_mainRounded'} ${fullScreen ? 'fullScreen' : ''}`}
       >
         <HeaderContainer />
         <TermsContainer ref_={onTermsRef} vibrant={vibrant} />
-        {props.customInnerChildren}
       </div>
 
       <SettingsDialog />
       <NotificationsContainer />
 
-      {props.customChildren}
-
       <style>
         {`
-          .hyper_main {
+          .hys_main {
             position: fixed;
             top: 0;
             left: 0;
@@ -121,25 +116,21 @@ const Hyper = forwardRef<HTMLDivElement, HyperProps>((props, ref) => {
             border: 1px solid var(--hys-border);
           }
 
-          .hyper_mainRounded {
+          .hys_mainRounded {
             border-radius: 10.5px;
             overflow: hidden;
           }
         `}
       </style>
 
-      {/*
-        Add custom CSS to Hyper.
-        We add a scope to the customCSS so that it can get around the weighting applied by styled-jsx
-      */}
-      <style dangerouslySetInnerHTML={{__html: stylis('#hyper', customCSS)}} />
+      <style dangerouslySetInnerHTML={{__html: stylis('#hys', customCSS)}} />
     </div>
   );
 });
 
-Hyper.displayName = 'Hyper';
+Hys.displayName = 'Hys';
 
-const mapStateToProps = (state: HyperState) => {
+const mapStateToProps = (state: HysState) => {
   return {
     isMac,
     customCSS: state.ui.css,
@@ -156,16 +147,16 @@ const mapStateToProps = (state: HyperState) => {
   };
 };
 
-const mapDispatchToProps = (dispatch: HyperDispatch) => {
+const mapDispatchToProps = (dispatch: HysDispatch) => {
   return {
-    execCommand: (command: string, fn: (e: KeyboardEvent, dispatch: HyperDispatch) => void, e: KeyboardEvent) => {
+    execCommand: (command: string, fn: (e: KeyboardEvent, dispatch: HysDispatch) => void, e: KeyboardEvent) => {
       dispatch(uiActions.execCommand(command, fn, e));
     }
   };
 };
 
-const App = connect(mapStateToProps, mapDispatchToProps)(Hyper, 'Hyper');
+const App = connect(mapStateToProps, mapDispatchToProps)(Hys);
 
 export default App;
 
-export type HyperConnectedProps = ReturnType<typeof mapStateToProps> & ReturnType<typeof mapDispatchToProps>;
+export type HysConnectedProps = ReturnType<typeof mapStateToProps> & ReturnType<typeof mapDispatchToProps>;

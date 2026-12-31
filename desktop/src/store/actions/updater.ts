@@ -1,8 +1,8 @@
 import {UPDATE_INSTALL, UPDATE_AVAILABLE} from '../constants/updater';
-import type {HyperActions} from '../../types/hyper';
+import type {HysActions} from '../../types/hys';
 import rpc from '../../runtime/rpc';
 
-export function installUpdate(): HyperActions {
+export function installUpdate(): HysActions {
   return {
     type: UPDATE_INSTALL,
     effect: () => {
@@ -11,7 +11,7 @@ export function installUpdate(): HyperActions {
   };
 }
 
-export function updateAvailable(version: string, notes: string, releaseUrl: string, canInstall: boolean): HyperActions {
+export function updateAvailable(version: string, notes: string, releaseUrl: string, canInstall: boolean): HysActions {
   return {
     type: UPDATE_AVAILABLE,
     version,

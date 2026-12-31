@@ -82,53 +82,7 @@ pub(super) fn revision(state: &State) -> String {
     digest(&serde_json::to_string(state).expect("JSON state"))
 }
 
-#[derive(Serialize)]
-pub struct LegacyItem {
-    name: String,
-    enabled: bool,
-    suspended: bool,
-}
-
-fn legacy_items(settings: &Value, themed: bool) -> Result<Vec<LegacyItem>> {
-    let disabled = package_list(settings, "disabledPlugins")?;
-    let themes = package_list(settings, "themePlugins")?;
-    let mut seen = HashSet::new();
-    let items = package_list(settings, "plugins")?
-        .into_iter()
-        .chain(package_list(settings, "localPlugins")?)
-        .filter(|(name, _)| seen.insert(name.clone()))
-        .map(|(name, _)| LegacyItem {
-            enabled: !disabled.iter().any(|(id, _)| *id == name),
-            suspended: themed && themes.iter().any(|(id, _)| *id == name),
-            name,
-        })
-        .collect();
-    Ok(items)
-}
-
-fn toggle_legacy(settings: &mut Value, args: &[&str]) -> Result<()> {
-    let [operation @ ("enable" | "disable"), name] = args else {
-        return Err("Expected enable or disable and a legacy package name".into());
-    };
-    if !legacy_items(settings, false)?
-        .iter()
-        .any(|item| item.name == *name)
-    {
-        return Err(format!("Unknown legacy plugin: {name}"));
-    }
-    let mut disabled: Vec<_> = package_list(settings, "disabledPlugins")?
-        .into_iter()
-        .map(|(id, _)| id)
-        .filter(|id| id != name)
-        .collect();
-    if *operation == "disable" {
-        disabled.push((*name).to_owned());
-    }
-    settings["disabledPlugins"] = json!(disabled);
-    Ok(())
-}
-
-pub fn snapshot(root: &Path, state: &State, modules: &Path) -> Result<Config> {
+pub fn snapshot(root: &Path, state: &State) -> Result<Config> {
     let doc = &state.config;
     let mut config = doc["settings"].clone();
     if let Some(profiles) = doc.get("profiles") {
@@ -156,11 +110,13 @@ pub fn snapshot(root: &Path, state: &State, modules: &Path) -> Result<Config> {
     if !doc["theme"].is_null() && !doc["theme"].is_string() {
         return Err("theme must be a repo ID or null".into());
     }
-    let mut out = read_config(root, doc["compatibility"].clone(), modules)?;
-    out.settings = json!({"config":config,"keymaps":doc["keymaps"]});
-    out.revision = revision(state);
-    out.compatibility = doc["compatibility"].is_object();
-    out.migration_available = root.join("hyper.json").is_file() && *doc == store::defaults();
+    let mut out = Config {
+        settings: json!({"config":config,"keymaps":doc["keymaps"]}),
+        revision: revision(state),
+        scripts: Vec::new(),
+        extensions: Vec::new(),
+        theme: Value::Null,
+    };
     let selected = doc["theme"].as_str().map(package_id).transpose()?;
     for (kind, spec) in entries(doc)? {
         let active =
@@ -185,16 +141,9 @@ pub fn snapshot(root: &Path, state: &State, modules: &Path) -> Result<Config> {
                     if kind == Kind::Theme {
                         out.theme = theme(&bundle.source)?;
                     } else {
-                        let metadata = json!({"main":bundle.manifest.entry,"version":item.version});
-                        out.packages.push(Package {
-                            name: spec.target.id(),
-                            local: spec.target.repo.starts_with("local:"),
-                            native: true,
-                            files: BTreeMap::from([
-                                ("package.json".into(), metadata.to_string()),
-                                (kind.entry().into(), bundle.source),
-                            ]),
-                            error: None,
+                        out.scripts.push(Script {
+                            id: spec.target.id(),
+                            source: bundle.source,
                         });
                     }
                 }
@@ -205,16 +154,6 @@ pub fn snapshot(root: &Path, state: &State, modules: &Path) -> Result<Config> {
             }
         }
         out.extensions.push(item);
-    }
-    if out.compatibility {
-        out.legacy = legacy_items(&doc["compatibility"], !out.theme.is_null())?;
-        out.packages.retain(|pkg| {
-            pkg.native
-                || !out
-                    .legacy
-                    .iter()
-                    .any(|item| item.suspended && item.name == pkg.name)
-        });
     }
     Ok(out)
 }
@@ -280,80 +219,6 @@ fn fetch(
     store::cache(root, repo, &pin, &bundle)?;
     state.lock.insert(repo.clone(), pin);
     Ok(bundle.manifest.kind)
-}
-
-fn migrate(root: &Path, state: &mut State) -> Result<()> {
-    if state.config != store::defaults() || !state.lock.is_empty() {
-        return Err("Migration requires a fresh Hys profile".into());
-    }
-    let path = root.join("hyper.json");
-    let previous: Value = store::read_json(&path)?;
-    let mut settings = previous["config"]
-        .as_object()
-        .ok_or("Invalid previous Hys config")?
-        .clone();
-    if !root.join("hyper.before-hys.json").exists() {
-        fs::copy(path, root.join("hyper.before-hys.json")).map_err(io_error)?;
-    }
-    let doc = &mut state.config;
-    if let Some(profiles) = settings.remove("profiles") {
-        let profiles = profiles.as_array().ok_or("Invalid previous profiles")?;
-        doc["profiles"] = Value::Array(
-            profiles
-                .iter()
-                .map(|profile| {
-                    let settings = profile.get("config").cloned().unwrap_or(json!({}));
-                    json!({"name":profile["name"],"settings":settings})
-                })
-                .collect(),
-        );
-    }
-    if let Some(default) = settings.remove("defaultProfile") {
-        doc["defaultProfile"] = default
-    }
-    let defaults = &store::bundled_settings()["settings"];
-    settings.remove("autoUpdatePlugins");
-    // Older profiles stored a full palette. Only explicit overrides should mask a theme.
-    let legacy: Value = serde_json::from_str(include_str!("legacy-colors.json"))
-        .expect("valid legacy color defaults");
-    if let Some(colors) = settings.get_mut("colors").and_then(Value::as_object_mut) {
-        colors.retain(|key, value| legacy["colors"].get(key) != Some(value));
-        if colors.is_empty() {
-            settings.remove("colors");
-        }
-    }
-    if settings.get("backgroundColor").and_then(Value::as_str) == Some("#000000") {
-        settings.remove("backgroundColor");
-    }
-    settings.retain(|k, v| defaults.get(k) != Some(v) && legacy.get(k) != Some(v));
-    doc["settings"] = Value::Object(settings);
-    if let Some(keys) = previous.get("keymaps") {
-        doc["keymaps"] = keys.clone()
-    }
-    let mut compatibility = json!({});
-    for key in ["plugins", "localPlugins", "disabledPlugins"] {
-        package_list(&previous, key)?;
-        if let Some(list) = previous.get(key) {
-            compatibility[key] = list.clone()
-        }
-    }
-    // These packages decorate the background after the user's selected theme.
-    let themes: Vec<_> = package_list(&previous, "plugins")?
-        .into_iter()
-        .chain(package_list(&previous, "localPlugins")?)
-        .map(|(name, _)| name)
-        .filter(|name| {
-            matches!(
-                name.as_str(),
-                "shades-of-purple-hyper" | "hyper-transparent-dynamic"
-            )
-        })
-        .collect();
-    if !themes.is_empty() {
-        compatibility["themePlugins"] = json!(themes);
-    }
-    doc["compatibility"] = compatibility;
-    Ok(())
 }
 
 struct Selection<'a> {
@@ -430,7 +295,7 @@ fn manage(
         .split_first()
         .map_or(("list", &[][..]), |(op, args)| (*op, args));
     if operation == "list" && args.is_empty() {
-        let config = snapshot(root, next, &root.join("plugins/node_modules"))?;
+        let config = snapshot(root, next)?;
         let items: Vec<_> = config
             .extensions
             .into_iter()
@@ -561,11 +426,6 @@ pub fn execute(root: &Path, args: &[String], source: &dyn Source) -> Result<Valu
             }
             next = backup.previous;
         }
-        "legacy" => toggle_legacy(&mut next.config["compatibility"], args)?,
-        "migrate" if args.is_empty() => migrate(root, &mut next)?,
-        "fresh" if args.is_empty() && original.config == store::defaults() => {
-            next.config["migrationSkipped"] = json!(true)
-        }
         "sync" => {
             let locked = match args {
                 ["--locked"] => true,
@@ -596,11 +456,11 @@ pub fn execute(root: &Path, args: &[String], source: &dyn Source) -> Result<Valu
         }
         _ => return Err(format!("Unknown command: {action}")),
     }
-    let candidate = snapshot(root, &next, &root.join("plugins/node_modules"))?;
+    let candidate = snapshot(root, &next)?;
     let errors: Vec<_> = candidate
-        .packages
+        .extensions
         .iter()
-        .filter_map(|p| p.error.as_ref().map(|e| format!("{}: {e}", p.name)))
+        .filter_map(|p| p.error.as_ref().map(|e| format!("{}: {e}", p.id)))
         .collect();
     store::commit(root, &original, &next)?;
     Ok(json!({"extensions":candidate.extensions,"warnings":errors,"revision":candidate.revision}))

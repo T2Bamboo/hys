@@ -1,18 +1,17 @@
 import {createSelector} from 'reselect';
 
-import type {HyperState, HyperDispatch, ITab} from '../../types/hyper';
+import type {HysState, HysDispatch, ITab} from '../../types/hys';
 import {closeTab, changeTab, maximize, openHamburgerMenu, unmaximize, minimize, close} from '../../store/actions/header';
-import {requestTermGroup} from '../../store/actions/term-groups';
 import Header from './header';
 import {getRootGroups} from '../../store/selectors';
-import {connect} from '../../plugins/decorators';
+import {connect} from '../../store/connect';
 
 const isMac = /Mac/.test(navigator.userAgent);
 
-const getSessions = ({sessions}: HyperState) => sessions.sessions;
-const getActiveRootGroup = ({termGroups}: HyperState) => termGroups.activeRootGroup;
-const getActiveSessions = ({termGroups}: HyperState) => termGroups.activeSessions;
-const getActivityMarkers = ({ui}: HyperState) => ui.activityMarkers;
+const getSessions = ({sessions}: HysState) => sessions.sessions;
+const getActiveRootGroup = ({termGroups}: HysState) => termGroups.activeRootGroup;
+const getActiveSessions = ({termGroups}: HysState) => termGroups.activeSessions;
+const getActivityMarkers = ({ui}: HysState) => ui.activityMarkers;
 const getTabs = createSelector(
   [getSessions, getRootGroups, getActiveSessions, getActiveRootGroup, getActivityMarkers],
   (sessions, rootGroups, activeSessions, activeRootGroup, activityMarkers) =>
@@ -28,7 +27,7 @@ const getTabs = createSelector(
     })
 );
 
-const mapStateToProps = (state: HyperState) => {
+const mapStateToProps = (state: HysState) => {
   return {
     // active is an index
     isMac,
@@ -39,13 +38,11 @@ const mapStateToProps = (state: HyperState) => {
     maximized: state.ui.maximized,
     fullScreen: state.ui.fullScreen,
     showHamburgerMenu: state.ui.showHamburgerMenu,
-    showWindowControls: state.ui.showWindowControls,
-    defaultProfile: state.ui.defaultProfile,
-    profiles: state.ui.profiles
+    showWindowControls: state.ui.showWindowControls
   };
 };
 
-const mapDispatchToProps = (dispatch: HyperDispatch) => {
+const mapDispatchToProps = (dispatch: HysDispatch) => {
   return {
     onCloseTab: (i: string) => {
       dispatch(closeTab(i));
@@ -73,14 +70,10 @@ const mapDispatchToProps = (dispatch: HyperDispatch) => {
 
     close: () => {
       dispatch(close());
-    },
-
-    openNewTab: (profile: string) => {
-      dispatch(requestTermGroup(undefined, profile));
     }
   };
 };
 
-export const HeaderContainer = connect(mapStateToProps, mapDispatchToProps)(Header, 'Header');
+export const HeaderContainer = connect(mapStateToProps, mapDispatchToProps)(Header);
 
 export type HeaderConnectedProps = ReturnType<typeof mapStateToProps> & ReturnType<typeof mapDispatchToProps>;

@@ -1,10 +1,10 @@
-import type {HyperState, HyperDispatch} from '../../types/hyper';
+import type {HysState, HysDispatch} from '../../types/hys';
 import {dismissNotification} from '../../store/actions/notifications';
 import {installUpdate} from '../../store/actions/updater';
 import Notifications from './notifications';
-import {connect} from '../../plugins/decorators';
+import {connect} from '../../store/connect';
 
-const mapStateToProps = (state: HyperState) => {
+const mapStateToProps = (state: HysState) => {
   const {ui} = state;
   const {notifications} = ui;
   let state_: Partial<{
@@ -70,7 +70,7 @@ const mapStateToProps = (state: HyperState) => {
   return state_;
 };
 
-const mapDispatchToProps = (dispatch: HyperDispatch) => {
+const mapDispatchToProps = (dispatch: HysDispatch) => {
   return {
     onDismissFont: () => {
       dispatch(dismissNotification('font'));
@@ -90,7 +90,7 @@ const mapDispatchToProps = (dispatch: HyperDispatch) => {
   };
 };
 
-const NotificationsContainer = connect(mapStateToProps, mapDispatchToProps)(Notifications, 'Notifications');
+const NotificationsContainer = connect(mapStateToProps, mapDispatchToProps)(Notifications);
 
 export default NotificationsContainer;
 

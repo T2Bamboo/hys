@@ -6,8 +6,6 @@ import {HYS_RELEASES} from '../store/constants/updater';
 import {getCommands, runCommand} from '../plugins/api';
 import {showExtensions} from '../plugins/manager';
 import {store} from '../store/configure-store';
-import {win} from '../plugins/host';
-import {appModules, transform} from '../plugins/hooks';
 import notify from './notify';
 
 type Entry = {
@@ -17,7 +15,7 @@ type Entry = {
   role?: string;
   enabled?: boolean;
   submenu?: Entry[];
-  click?: (item: Entry, focused: typeof win) => void;
+  click?: () => void;
 };
 
 const roles: Record<string, PredefinedMenuItemOptions['item']> = {
@@ -35,7 +33,7 @@ function items(entries: Entry[]): NonNullable<MenuOptions['items']> {
       text, enabled: entry.enabled, accelerator: entry.accelerator,
       action: () => {
         try {
-          entry.click?.(entry, win);
+          entry.click?.();
         } catch (error) {
           notify(text, String(error));
         }
@@ -130,7 +128,7 @@ export async function updateMenu() {
       command('Move Tab Left', 'tab:moveLeft'), command('Move Tab Right', 'tab:moveRight')
     ]}
   ];
-  const menu = await Menu.new({items: items(transform('decorateMenu', template, [], appModules))});
+  const menu = await Menu.new({items: items(template)});
   if (mac) await menu.setAsAppMenu();
   else await menu.setAsWindowMenu(current);
   await activeMenu?.close();

@@ -1,13 +1,11 @@
 import {forwardRef} from 'react';
 
-import type {TabsProps} from '../../types/hyper';
-import {decorate, getTabProps} from '../../plugins/decorators';
+import type {TabsProps} from '../../types/hys';
 
 import {VscSettingsGear} from 'react-icons/vsc';
 import {showSettings} from '../../plugins/manager';
-import Tab_ from './tab';
+import Tab from './tab';
 
-const Tab = decorate(Tab_, 'Tab');
 const isMac = /Mac/.test(navigator.userAgent);
 
 const Tabs = forwardRef<HTMLElement, TabsProps>((props, ref) => {
@@ -17,14 +15,13 @@ const Tabs = forwardRef<HTMLElement, TabsProps>((props, ref) => {
 
   return (
     <nav className={`tabs_nav ${hide ? 'tabs_hiddenNav' : ''}`} ref={ref}>
-      {props.customChildrenBefore}
       {tabs.length === 1 && isMac ? <div className="tabs_title">{tabs[0].title}</div> : null}
       {tabs.length > 1 ? (
         <>
           <ul key="list" className={`tabs_list ${fullScreen && isMac ? 'tabs_fullScreen' : ''}`}>
             {tabs.map((tab, i) => {
               const {uid, title, isActive, hasActivity} = tab;
-              const tabProps = getTabProps(tab, props, {
+              const tabProps = {
                 text: title === '' ? 'Shell' : title,
                 isFirst: i === 0,
                 isLast: tabs.length - 1 === i,
@@ -33,7 +30,7 @@ const Tabs = forwardRef<HTMLElement, TabsProps>((props, ref) => {
                 hasActivity,
                 onSelect: onChange.bind(null, uid),
                 onClose: onClose.bind(null, uid)
-              });
+              };
               return <Tab key={`tab-${uid}`} {...tabProps} />;
             })}
           </ul>
@@ -55,7 +52,6 @@ const Tabs = forwardRef<HTMLElement, TabsProps>((props, ref) => {
       >
         <VscSettingsGear size={16} aria-hidden="true" />
       </button>
-      {props.customChildren}
 
       <style>{`
         .tabs_nav {

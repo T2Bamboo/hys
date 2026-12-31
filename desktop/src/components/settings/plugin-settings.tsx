@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {Switch} from '../ui/switch';
 import {invoke} from '@tauri-apps/api/core';
-import {changeExtensions, install, reload} from '../../config/config';
+import {changeExtensions, reload} from '../../config/config';
 import {listCatalog, preview, useExtensions, type Catalog, type Preview} from '../../plugins/manager';
 import type {SettingsTask} from './settings-dialog';
 
@@ -23,7 +23,7 @@ function PluginSwitch({label, checked, disabled, toggle}: {
 }
 
 export function PluginSettings({busy, perform}: {busy: boolean; perform: SettingsTask}) {
-  const {installed, legacy, compatibility} = useExtensions();
+  const {installed} = useExtensions();
   const [repo, setRepo] = useState('');
   const [name, setName] = useState('');
   const [store, setStore] = useState<Catalog>();
@@ -57,7 +57,7 @@ export function PluginSettings({busy, perform}: {busy: boolean; perform: Setting
 
   return (
     <div className="plugin-settings">
-      {installed.length === 0 && legacy.length === 0 && <section className="ext-row">
+      {installed.length === 0 && <section className="ext-row">
         <div>
           <strong>No plugins installed</strong>
         </div>
@@ -100,19 +100,6 @@ export function PluginSettings({busy, perform}: {busy: boolean; perform: Setting
           </section>
         );
       })}
-      {legacy.length > 0 && <section>
-        <h2>Legacy plugins</h2>
-        {legacy.map(item => (
-          <div className="ext-row ext-installed" key={item.name}>
-            <div>
-              <strong>{item.name}</strong>
-              {item.enabled && item.suspended && <p className="ext-meta">Paused while a Hys theme is active</p>}
-            </div>
-            <PluginSwitch label={item.name} checked={item.enabled} disabled={busy}
-              toggle={action => change('legacy', action, item.name)} />
-          </div>
-        ))}
-      </section>}
       <h2>Install from GitHub or a local folder</h2>
       <form onSubmit={event => {
         event.preventDefault();
@@ -167,7 +154,6 @@ export function PluginSettings({busy, perform}: {busy: boolean; perform: Setting
         <button onClick={() => change('rollback')}>Undo last change</button>
         <button onClick={() => void perform(async () => { await reload(true); })}>Reload</button>
         <button onClick={() => void perform(() => invoke<void>('open_config', {folder: true}))}>Local folder</button>
-        {compatibility && <button onClick={() => void perform(install)}>Sync legacy npm</button>}
       </footer>
     </div>
   );

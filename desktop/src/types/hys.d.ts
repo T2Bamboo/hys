@@ -3,8 +3,6 @@ import type Client from '../runtime/rpc-client';
 
 declare global {
   interface Window {
-    require: (request: string) => unknown;
-    __rpcId: string;
     rpc: Client;
     focusActiveTerm: (uid?: string) => void;
     profileName: string;
@@ -122,15 +120,14 @@ export type sessionState = Immutable<{
   write?: unknown;
 }>;
 
-export type ITermGroupReducer = Reducer<ITermState, HyperActions>;
+export type ITermGroupReducer = Reducer<ITermState, HysActions>;
 
-export type IUiReducer = Reducer<uiState, HyperActions>;
+export type IUiReducer = Reducer<uiState, HysActions>;
 
-export type ISessionReducer = Reducer<sessionState, HyperActions>;
+export type ISessionReducer = Reducer<sessionState, HysActions>;
 
 export type Reducer<S,A> = (state: S | undefined, action: A) => S;
-export type Middleware = (store: {dispatch: HyperDispatch; getState: () => HyperState}) => (next: HyperDispatch) => HyperDispatch;
-export type HyperState = {
+export type HysState = {
   ui: uiState;
   sessions: sessionState;
   termGroups: ITermState;
@@ -145,7 +142,7 @@ import type {TermGroupActions} from '../store/constants/term-groups';
 import type {InitActions} from '../store/constants';
 import type {TabActions} from '../store/constants/tabs';
 
-export type HyperActions = (
+export type HysActions = (
   | UIActions
   | ConfigActions
   | SessionActions
@@ -156,35 +153,28 @@ export type HyperActions = (
   | TabActions
 ) & {effect?: () => void};
 
-export type Thunk = (dispatch: HyperDispatch, getState: () => HyperState) => unknown;
-export type HyperDispatch = (action: HyperActions | Thunk) => unknown;
+export type Thunk = (dispatch: HysDispatch, getState: () => HysState) => unknown;
+export type HysDispatch = (action: HysActions | Thunk) => unknown;
 import type {ReactNode} from 'react';
-type extensionProps = Partial<{
-  customChildren: ReactNode | ReactNode[];
-  customChildrenBefore: ReactNode | ReactNode[];
-  customCSS: string;
-  customInnerChildren: ReactNode | ReactNode[];
-}>;
-
 import type {HeaderConnectedProps} from '../components/title-bar/header-container';
-export type HeaderProps = HeaderConnectedProps & extensionProps;
+export type HeaderProps = HeaderConnectedProps;
 
-import type {HyperConnectedProps} from '../app/app';
-export type HyperProps = HyperConnectedProps & extensionProps;
+import type {HysConnectedProps} from '../app/app';
+export type HysProps = HysConnectedProps;
 
 import type {NotificationsConnectedProps} from '../components/notifications/notifications-container';
-export type NotificationsProps = NotificationsConnectedProps & extensionProps;
+export type NotificationsProps = NotificationsConnectedProps;
 
 import type Terms from '../components/terminal/terms';
 import type {TermsConnectedProps} from '../components/terminal/terms-container';
-export type TermsProps = TermsConnectedProps & extensionProps & {vibrant?: boolean; ref_: (terms: Terms | null) => void};
+export type TermsProps = TermsConnectedProps & {vibrant?: boolean; ref_: (terms: Terms | null) => void};
 
 export type StyleSheetProps = {
   backgroundColor: string;
   borderColor: string;
   fontFamily: string;
   foregroundColor: string;
-} & extensionProps;
+};
 
 export type TabProps = {
   borderColor: string;
@@ -196,7 +186,7 @@ export type TabProps = {
   onClose: () => void;
   onSelect: () => void;
   text: string;
-} & extensionProps;
+};
 
 export type ITab = {
   uid: string;
@@ -212,10 +202,7 @@ export type TabsProps = {
   onChange: (uid: string) => void;
   onClose: (uid: string) => void;
   fullScreen: boolean;
-  defaultProfile: string;
-  profiles: configOptions['profiles'];
-  openNewTab: (profile: string) => void;
-} & extensionProps;
+};
 
 export type NotificationProps = {
   backgroundColor: string;
@@ -225,7 +212,7 @@ export type NotificationProps = {
   text?: string | null;
   userDismissable?: boolean | null;
   userDismissColor?: string;
-} & extensionProps;
+};
 
 export type SplitPaneProps = {
   borderColor: string;
@@ -240,7 +227,6 @@ import type Term from '../components/terminal/term';
 export type TermGroupOwnProps = {
   cursorAccentColor?: string;
   fontSmoothing?: string;
-  parentProps: TermsProps;
   ref_: (uid: string, term: Term | null) => void;
   termGroup: ITermGroup;
   terms: Record<string, Term | null>;
@@ -361,7 +347,7 @@ export type TermProps = {
   webLinksActivationKey: 'ctrl' | 'alt' | 'meta' | 'shift' | '';
   windowsPty?: IWindowsPty;
   ref_: (uid: string, term: Term | null) => void;
-} & extensionProps;
+};
 
 // Utility types
 

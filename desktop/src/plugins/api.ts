@@ -1,6 +1,4 @@
 import notify from '../app/notify';
-import type {Plugin} from './hooks';
-import type {Package} from './loader';
 
 type Command = () => void | Promise<void>;
 type Dispose = () => void;
@@ -9,14 +7,14 @@ export type HysApi = {
   notify: typeof notify;
 };
 
-export function loadNative(pkg: Package): Plugin {
-  const metadata = JSON.parse(pkg.files['package.json']);
+export type Script = {id: string; source: string};
+
+function loadScript(source: string) {
   const module = {exports: {} as {activate?: (api: HysApi) => void | Dispose}};
-  const run = new Function('module', 'exports', pkg.files['dist/index.cjs']);
+  const run = new Function('module', 'exports', source);
   run(module, module.exports);
-  const start = module.exports.activate;
-  if (typeof start !== 'function') throw new Error('Expected exports.activate(hys)');
-  return {name: pkg.name, local: pkg.local, version: metadata.version, hooks: {}, start};
+  if (typeof module.exports.activate !== 'function') throw new Error('Expected exports.activate(hys)');
+  return module.exports.activate;
 }
 
 type Registry = {
@@ -41,7 +39,7 @@ export function stopPlugins() {
 
 // Collect callbacks separately. A failing activation must not displace the
 // commands registered by the working version.
-export function preparePlugins(plugins: Plugin[]) {
+export function activateScripts(scripts: Script[]) {
   const commands = new Map<string, Command>();
   const cleanups: Dispose[] = [];
   const dispose = () => {
@@ -58,22 +56,17 @@ export function preparePlugins(plugins: Plugin[]) {
     commands.set(id, callback);
     return () => { if (commands.get(id) === callback) commands.delete(id); };
   };
-  for (const plugin of plugins) {
-    if (!plugin.start) continue;
+  for (const script of scripts) {
     try {
-      const cleanup = plugin.start({commands: {register}, notify});
+      const activate = loadScript(script.source);
+      const cleanup = activate({commands: {register}, notify});
       if (cleanup !== undefined && typeof cleanup !== 'function') throw new Error('activate must return a cleanup function or nothing');
       if (cleanup) cleanups.push(cleanup);
     } catch (error) {
       dispose();
-      throw new Error(plugin.name + ' · activate: ' + error, {cause: error});
+      throw new Error(script.id + ' · activate: ' + error, {cause: error});
     }
   }
-  return {
-    dispose,
-    publish() {
-      stopPlugins();
-      current = {commands, dispose};
-    }
-  };
+  stopPlugins();
+  current = {commands, dispose};
 }

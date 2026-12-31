@@ -20,9 +20,9 @@ export type ColorMap = {
 };
 
 type rootConfigOptions = {
-  /** if `true` hyper will be set as the default protocol client for SSH */
+  /** if `true` hys will be set as the default protocol client for SSH */
   defaultSSHApp: boolean;
-  /** if `true` hyper will not check for updates */
+  /** if `true` hys will not check for updates */
   disableAutoUpdates: boolean;
   /** choose either `'stable'` for receiving highly polished, or `'canary'` for less polished but more frequent updates */
   updateChannel: 'stable' | 'canary';
@@ -73,7 +73,7 @@ type profileConfigOptions = {
   cursorColor: string;
   /** `'BEAM'` for |, `'UNDERLINE'` for _, `'BLOCK'` for █ */
   cursorShape: 'BEAM' | 'UNDERLINE' | 'BLOCK';
-  /** if `false` Hyper will use ligatures provided by some fonts */
+  /** if `false` Hys will use ligatures provided by some fonts */
   disableLigatures: boolean;
   /** for environment variables */
   env: {[k: string]: string};
@@ -205,14 +205,8 @@ export type configOptions = rootConfigOptions &
     }[];
   };
 
-// Resolved settings sent to the renderer and to compatibility hooks.
+// Resolved settings sent to the renderer.
 export type rawConfig = {
   config?: Partial<configOptions>;
   keymaps?: Record<string, string | string[]>;
-};
-
-export type LegacyConfig = rawConfig & {
-  plugins?: string[];
-  localPlugins?: string[];
-  disabledPlugins?: string[];
 };

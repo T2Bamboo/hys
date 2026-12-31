@@ -7,22 +7,16 @@ import win32 from './keymaps/win32.json';
 import {getColorMap} from './colors';
 import mapKeys from './map-keys';
 import type {configOptions, rawConfig} from '../types/config';
-import {activate, appOrder, appModules, modules, type Plugin} from '../plugins/hooks';
-import {loadPlugin, type Package} from '../plugins/loader';
 import notify from '../app/notify';
-import {preparePlugins} from '../plugins/api';
-import {useExtensions, type Installed, type LegacyItem} from '../plugins/manager';
-import {host, win, lifecycle, resetHost, initializeWindow} from '../plugins/host';
+import {activateScripts, type Script} from '../plugins/api';
+import {useExtensions, type Installed} from '../plugins/manager';
+import {setVibrancy} from './vibrancy';
 
 type Snapshot = {
-  path: string;
   settings: rawConfig;
-  packages: Package[];
-  extensions?: Installed[];
-  legacy?: LegacyItem[];
-  migrationAvailable?: boolean;
-  compatibility?: boolean;
-  revision?: string;
+  scripts: Script[];
+  extensions: Installed[];
+  revision: string;
   theme?: Partial<configOptions> & {vibrancy?: string};
 };
 const platform = /Mac/.test(navigator.platform) ? 'darwin' : /Win/.test(navigator.platform) ? 'win32' : 'linux';
@@ -37,29 +31,6 @@ let onChange = () => {};
 export const subscribe = (fn: () => void) => { onChange = fn; };
 export const getKeymaps = () => keymaps;
 
-export function decorateValue<T>(name: string, input: T, plugins = appModules, strict = false): T {
-  for (const plugin of plugins) {
-    const hook = plugin.hooks[name];
-    if (!hook) continue;
-    try {
-      const result = hook(structuredClone(input));
-      if (!result || typeof result !== 'object' || Array.isArray(result) || 'then' in result) {
-        throw new Error('Expected an object');
-      }
-      if (name === 'decorateConfig' && (!('profiles' in result) || !Array.isArray(result.profiles))) {
-        throw new Error('Expected the complete configuration, including profiles');
-      }
-      if (strict && name === 'decorateKeymaps') mapKeys(result as NonNullable<rawConfig['keymaps']>);
-      input = result as T;
-    } catch (error) {
-      if (strict) throw new Error(plugin.name + ' · ' + name + ': ' + error, {cause: error});
-      notify(plugin.name, name + ': ' + error);
-    }
-  }
-  return input;
-}
-
-// Hyper treats arrays such as shellArgs and profiles as complete replacements.
 function replaceArrays(_previous: unknown, next: unknown) {
   return Array.isArray(next) ? structuredClone(next) : undefined;
 }
@@ -77,97 +48,55 @@ function baseConfig(raw: rawConfig) {
   return base;
 }
 
-function translateLegacyCSS(css: string) {
-  if (typeof css !== 'string') return '';
-  return css
-    .replace(/x-screen x-row(?=[ .{[])/g, '.xterm-rows > div')
-    .replace(/\.cursor-node(?=[ .{[])/g, '.terminal-cursor')
-    .replace(/::selection(?=[ .{[])/g, '.terminal .xterm-selection div')
-    .replace(/x-screen a(?=[ .{[])/g, '.terminal a')
-    .replace(/x-row a(?=[ .{[])/g, '.terminal a');
+export function getWorkspace() {
+  return settings.config?.workingDirectory || '';
 }
 
-export function resolveProfile(raw: rawConfig, profile: string, plugins: Plugin[], strict = false): configOptions {
+export async function chooseWorkspace(reset: boolean) {
+  if (await invoke<boolean>('choose_workspace', {reset})) {
+    await reload();
+    if (lastFailure) throw new Error(lastFailure);
+  }
+}
+
+export function resolveProfile(raw: rawConfig, profile: string): configOptions {
   const base = baseConfig(raw);
   const profileConfig = base.profiles.find(item => item.name === profile)?.config;
-  const config = decorateValue('decorateConfig', mergeWith({}, base, profileConfig, replaceArrays), plugins, strict);
-  return {
-    ...config,
-    css: translateLegacyCSS(config.css),
-    termCSS: translateLegacyCSS(config.termCSS),
-    colors: {...defaults.settings.colors, ...getColorMap(config.colors)}
-  };
+  const config = mergeWith({}, base, profileConfig, replaceArrays) as configOptions;
+  return {...config, colors: {...defaults.settings.colors, ...getColorMap(config.colors)}};
 }
 
 export function getConfig(profile = window.profileName) {
-  return resolveProfile(settings, profile, appModules);
+  return resolveProfile(settings, profile);
 }
 
-// Serialize activation across polling, manual reloads and npm validation.
-// The network request itself does not hold up configuration changes.
+// Serialize polling and manual changes so an older read cannot replace a newer one.
 function serialize<T>(change: () => Promise<T>) {
   const result = pending.then(change);
   pending = result.catch(() => {});
   return result;
 }
 
-function prepare(next: Snapshot, force: boolean, installing = false) {
+function apply(next: Snapshot, force: boolean) {
   const raw = next.theme
     ? {...next.settings, config: mergeWith({}, next.theme, next.settings.config, replaceArrays) as configOptions}
     : next.settings;
   const base = baseConfig(raw);
-  const pluginChange = force || JSON.stringify(next.packages) !== JSON.stringify(snapshot?.packages);
-  const loaded = pluginChange ? next.packages.flatMap(pkg => {
-    try {
-      return [loadPlugin(pkg, host, platform)];
-    } catch (error) {
-      if (installing || pkg.native) throw new Error(pkg.name + ' · load: ' + error, {cause: error});
-      notify(pkg.name, String(error));
-      return modules.filter(old => old.name === pkg.name && old.local === pkg.local);
-    }
-  }) : modules;
-  const ordered = appOrder(loaded);
-  const inputKeys = mapKeys({...keys, ...next.settings.keymaps});
-  const newKeys = mapKeys(decorateValue('decorateKeymaps', inputKeys, ordered, installing));
-  if (installing) {
-    for (const profile of base.profiles) resolveProfile(raw, profile.name, ordered, true);
+  const newKeys = mapKeys({...keys, ...raw.keymaps});
+  if (force || JSON.stringify(next.scripts) !== JSON.stringify(snapshot?.scripts)) {
+    activateScripts(next.scripts);
   }
-  return {next, raw, loaded, pluginChange, newKeys, defaultProfile: base.defaultProfile};
-}
-
-async function apply({next, raw, loaded, pluginChange, newKeys, defaultProfile}: ReturnType<typeof prepare>) {
-  const firstLoad = !snapshot;
-  const themeChanged = JSON.stringify(next.theme) !== JSON.stringify(snapshot?.theme);
-  const oldMaterial = snapshot?.theme?.vibrancy;
-  if (pluginChange) {
-    preparePlugins(loaded).publish();
-    lifecycle('onRendererUnload', modules);
-    lifecycle('onUnload', appModules);
-    resetHost();
-    activate(loaded);
+  if (next.theme?.vibrancy !== snapshot?.theme?.vibrancy) {
+    setVibrancy(next.theme?.vibrancy ?? null);
   }
   settings = raw;
-  const migrationAvailable = Boolean(next.migrationAvailable);
-  useExtensions.setState({
-    migrationAvailable, installed: next.extensions ?? [], legacy: next.legacy ?? [], compatibility: Boolean(next.compatibility),
-    ...(firstLoad && migrationAvailable ? {section: 'general' as const} : {})
-  });
-  for (const item of next.extensions ?? []) {
-    if (item.error) notify(item.id, item.error);
-  }
-  lastFailure = '';
-  window.profileName = new URLSearchParams(location.search).get('profile') || defaultProfile;
   keymaps = newKeys;
-  // Window decorators can read app.config, including values supplied by other plugins.
-  if (firstLoad && await initializeWindow(appModules) === 'redirected') return 'redirected' as const;
+  window.profileName = new URLSearchParams(location.search).get('profile') || base.defaultProfile;
   snapshot = next;
-  if (pluginChange) {
-    lifecycle('onWindow', appModules);
-    lifecycle('onApp', appModules);
-    lifecycle('onRendererWindow', modules);
-  }
-  if ((themeChanged || pluginChange) && (next.theme?.vibrancy || (oldMaterial && !pluginChange))) {
-    win.setVibrancy(next.theme?.vibrancy ?? null);
+  lastFailure = '';
+  useExtensions.setState({installed: next.extensions});
+  for (const item of next.extensions) {
+    if (item.error) notify(item.id, item.error);
   }
   onChange();
 }
@@ -176,25 +105,25 @@ export function reload(force = false) {
   return serialize(async () => {
     try {
       const next = isTauri() ? await invoke<Snapshot>('hys_config') :
-        {path: '', settings: {}, packages: []} as Snapshot;
+        {settings: {}, scripts: [], extensions: [], revision: ''};
       // Do not repeatedly execute a broken local plugin on every polling tick.
       if (!force && JSON.stringify(next) === JSON.stringify(failedSnapshot ?? snapshot)) return;
       failedSnapshot = undefined;
       try {
-        return await apply(prepare(next, force));
+        apply(next, force);
       } catch (error) {
-        if (next.revision && next.packages.some(pkg => pkg.native)) {
+        if (next.revision && next.scripts.length) {
           if (snapshot?.revision !== next.revision) {
             const result = await invoke<boolean>('recover_extensions', {revision: next.revision});
             if (result) {
               const recovered = await invoke<Snapshot>('hys_config');
-              await apply(prepare(recovered, true));
+              apply(recovered, true);
               notify('Rolled back plugins', String(error));
               return;
             }
           }
           failedSnapshot = next;
-          useExtensions.setState({installed: next.extensions ?? []});
+          useExtensions.setState({installed: next.extensions});
         }
         throw error;
       }
@@ -206,23 +135,6 @@ export function reload(force = false) {
         keymaps = mapKeys(keys);
       }
     }
-  });
-}
-
-export async function install() {
-  const {id, config} = await invoke<{id: string; config: Snapshot}>('install_plugins');
-  return serialize(async () => {
-    let candidate;
-    try {
-      candidate = prepare(config, true, true);
-    } catch (error) {
-      await invoke('finish_plugin_install', {id, commit: false});
-      throw error;
-    }
-    await invoke('finish_plugin_install', {id, commit: true});
-    await apply(candidate);
-    const active = modules.filter(plugin => !plugin.local).map(plugin => plugin.name + '@' + plugin.version);
-    notify('Plugins updated', active.join(', ') || 'No active npm plugins');
   });
 }
 

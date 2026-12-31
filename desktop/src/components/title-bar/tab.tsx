@@ -1,6 +1,6 @@
 import React, {forwardRef} from 'react';
 
-import type {TabProps} from '../../types/hyper';
+import type {TabProps} from '../../types/hys';
 
 const Tab = forwardRef<HTMLLIElement, TabProps>((props, ref) => {
   const handleClick = (event: React.MouseEvent) => {
@@ -31,7 +31,6 @@ const Tab = forwardRef<HTMLLIElement, TabProps>((props, ref) => {
         } ${hasActivity ? 'tab_hasActivity' : ''}`}
         ref={ref}
       >
-        {props.customChildrenBefore}
         <span
           className={`tab_text ${isLast ? 'tab_textLast' : ''} ${isActive ? 'tab_textActive' : ''}`}
           onClick={handleClick}
@@ -46,7 +45,6 @@ const Tab = forwardRef<HTMLLIElement, TabProps>((props, ref) => {
             <use xlinkHref="/icons.svg#close-tab" />
           </svg>
         </i>
-        {props.customChildren}
       </li>
 
       <style>{`

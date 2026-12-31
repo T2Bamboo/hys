@@ -1,7 +1,7 @@
 import {invoke} from '@tauri-apps/api/core';
 import type {ReactNode} from 'react';
 import {LuColumns2, LuPlus, LuRows2} from 'react-icons/lu';
-import {changeExtensions, getKeymaps, reload} from '../../config/config';
+import {chooseWorkspace, getKeymaps, getWorkspace, reload} from '../../config/config';
 import {showExtensions, useExtensions} from '../../plugins/manager';
 import {dispatch, useTerminal} from '../../store/configure-store';
 import {resetFontSize} from '../../store/actions/ui';
@@ -25,29 +25,20 @@ function SettingsRow({title, description, children}: {
 }
 
 export function GeneralSettings({perform}: {perform: SettingsTask}) {
-  const migrationAvailable = useExtensions(state => state.migrationAvailable);
-
-  function migrate(action: 'migrate' | 'fresh') {
-    void perform(async () => {
-      const warnings = await changeExtensions([action]);
-      return warnings.join(' · ') || 'Saved';
-    });
-  }
-
+  useTerminal(state => state.ui._lastUpdate);
+  const workspace = getWorkspace();
   return (
     <section>
+      <SettingsRow title="Workspace" description={workspace || 'Home directory'}>
+        {workspace && <button onClick={() => void perform(() => chooseWorkspace(true))}>Reset</button>}
+        <button onClick={() => void perform(() => chooseWorkspace(false))}>Choose folder…</button>
+      </SettingsRow>
       <SettingsRow title="Configuration" description="Shell, profiles and key bindings">
         <button onClick={() => void perform(() => invoke<void>('open_config', {folder: false}))}>Open hys.json</button>
       </SettingsRow>
       <SettingsRow title="Reload settings" description="Restart plugins in this window">
         <button onClick={() => void perform(async () => { await reload(true); })}>Reload</button>
       </SettingsRow>
-      {migrationAvailable && (
-        <SettingsRow title="Previous Hys settings" description="Import the profile and enable its local plugins.">
-          <button onClick={() => migrate('fresh')}>Start fresh</button>
-          <button className="primary" onClick={() => migrate('migrate')}>Import</button>
-        </SettingsRow>
-      )}
     </section>
   );
 }

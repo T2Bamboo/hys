@@ -6,7 +6,7 @@ import {
   TERM_GROUP_EXIT,
   TERM_GROUP_EXIT_ACTIVE
 } from '../constants/term-groups';
-import type {ITermState, ITermGroup, HyperState, HyperDispatch, HyperActions} from '../../types/hyper';
+import type {ITermState, ITermGroup, HysState, HysDispatch, HysActions} from '../../types/hys';
 import rpc from '../../runtime/rpc';
 import {getRootGroups} from '../selectors';
 import findBySession from '../find-by-session';
@@ -15,7 +15,7 @@ import {setActiveSession, ptyExitSession, userExitSession} from './sessions';
 
 function requestSplit(direction: 'VERTICAL' | 'HORIZONTAL') {
   return (_activeUid: string | undefined, _profile: string | undefined) =>
-    (dispatch: HyperDispatch, getState: () => HyperState): void => {
+    (dispatch: HysDispatch, getState: () => HysState): void => {
       dispatch({
         type: SESSION_REQUEST,
         effect: () => {
@@ -36,7 +36,7 @@ function requestSplit(direction: 'VERTICAL' | 'HORIZONTAL') {
 export const requestVerticalSplit = requestSplit(DIRECTION.VERTICAL);
 export const requestHorizontalSplit = requestSplit(DIRECTION.HORIZONTAL);
 
-export function resizeTermGroup(uid: string, sizes: number[]): HyperActions {
+export function resizeTermGroup(uid: string, sizes: number[]): HysActions {
   return {
     uid,
     type: TERM_GROUP_RESIZE,
@@ -45,7 +45,7 @@ export function resizeTermGroup(uid: string, sizes: number[]): HyperActions {
 }
 
 export function requestTermGroup(_activeUid: string | undefined, _profile: string | undefined) {
-  return (dispatch: HyperDispatch, getState: () => HyperState) => {
+  return (dispatch: HysDispatch, getState: () => HysState) => {
     dispatch({
       type: TERM_GROUP_REQUEST,
       effect: () => {
@@ -65,7 +65,7 @@ export function requestTermGroup(_activeUid: string | undefined, _profile: strin
 }
 
 export function setActiveGroup(uid: string) {
-  return (dispatch: HyperDispatch, getState: () => HyperState) => {
+  return (dispatch: HysDispatch, getState: () => HysState) => {
     const {termGroups} = getState();
     dispatch(setActiveSession(termGroups.activeSessions[uid]));
   };
@@ -112,7 +112,7 @@ const findNextSessionUid = (state: ITermState, group: ITermGroup) => {
 };
 
 export function ptyExitTermGroup(sessionUid: string) {
-  return (dispatch: HyperDispatch, getState: () => HyperState) => {
+  return (dispatch: HysDispatch, getState: () => HysState) => {
     const {termGroups} = getState();
     const group = findBySession(termGroups, sessionUid);
     // This might have already been closed:
@@ -137,7 +137,7 @@ export function ptyExitTermGroup(sessionUid: string) {
 }
 
 export function userExitTermGroup(uid: string) {
-  return (dispatch: HyperDispatch, getState: () => HyperState) => {
+  return (dispatch: HysDispatch, getState: () => HysState) => {
     const {termGroups} = getState();
     const group = termGroups.termGroups[uid];
     if (!group) return;
@@ -164,7 +164,7 @@ export function userExitTermGroup(uid: string) {
 }
 
 export function exitActiveTermGroup() {
-  return (dispatch: HyperDispatch, getState: () => HyperState) => {
+  return (dispatch: HysDispatch, getState: () => HysState) => {
     dispatch({
       type: TERM_GROUP_EXIT_ACTIVE,
       effect() {

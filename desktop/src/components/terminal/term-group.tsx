@@ -2,19 +2,15 @@ import React from 'react';
 
 import {dispatch, useTerminal} from '../../store/configure-store';
 
-import type {ITermGroup, HyperDispatch, TermGroupProps, TermGroupOwnProps} from '../../types/hyper';
+import type {ITermGroup, HysDispatch, TermGroupProps, TermGroupOwnProps} from '../../types/hys';
 import {resizeTermGroup} from '../../store/actions/term-groups';
-import {decorate, getTermProps, getTermGroupProps} from '../../plugins/decorators';
 
-import SplitPane_ from './split-pane';
-import Term_ from './term';
-
-const Term = decorate(Term_, 'Term');
-const SplitPane = decorate(SplitPane_, 'SplitPane');
+import SplitPane from './split-pane';
+import Term from './term';
 
 class TermGroup_ extends React.PureComponent<TermGroupProps> {
   private bound = new WeakMap<object, Map<string, unknown>>();
-  term?: Term_ | null;
+  term?: Term | null;
 
   bind<Args extends unknown[]>(fn: (uid: string, ...args: Args) => void, uid: string) {
     let map = this.bound.get(fn);
@@ -45,7 +41,7 @@ class TermGroup_ extends React.PureComponent<TermGroupProps> {
     );
   }
 
-  onTermRef = (uid: string, term: Term_ | null) => {
+  onTermRef = (uid: string, term: Term | null) => {
     this.term = term;
     this.props.ref_(uid, term);
   };
@@ -53,7 +49,7 @@ class TermGroup_ extends React.PureComponent<TermGroupProps> {
   renderTerm(uid: string) {
     const session = this.props.sessions[uid];
     const termRef = this.props.terms[uid];
-    const props = getTermProps(uid, this.props, {
+    const props = {
       isTermActive: uid === this.props.activeSession,
       term: termRef ? termRef.term : null,
       fitAddon: termRef ? termRef.fitAddon : null,
@@ -102,7 +98,7 @@ class TermGroup_ extends React.PureComponent<TermGroupProps> {
       windowsPty: this.props.windowsPty,
       imageSupport: this.props.imageSupport,
       uid
-    });
+    };
 
     return <Term ref_={this.onTermRef} key={uid} {...props} />;
   }
@@ -113,21 +109,14 @@ class TermGroup_ extends React.PureComponent<TermGroupProps> {
       return this.renderTerm(termGroup.sessionUid);
     }
 
-    const groups = childGroups.asMutable().map((child) => {
-      const props = getTermGroupProps(
-        child.uid,
-        this.props.parentProps,
-        Object.assign({}, this.props, {termGroup: child})
-      );
-
-      return <DecoratedTermGroup key={child.uid} {...props} />;
-    });
-
+    const groups = childGroups.asMutable().map(child => (
+      <TermGroup key={child.uid} {...this.props} termGroup={child} />
+    ));
     return this.renderSplit(groups);
   }
 }
 
-const mapDispatchToProps = (dispatch: HyperDispatch, ownProps: TermGroupOwnProps) => ({
+const mapDispatchToProps = (dispatch: HysDispatch, ownProps: TermGroupOwnProps) => ({
   onTermGroupResize(splitSizes: number[]) {
     dispatch(resizeTermGroup(ownProps.termGroup.uid, splitSizes));
   }
@@ -138,8 +127,6 @@ function TermGroup(props: TermGroupOwnProps) {
   const childGroups = props.termGroup.children.map(uid => children[uid]);
   return <TermGroup_ {...props} childGroups={childGroups} {...mapDispatchToProps(dispatch, props)} />;
 }
-
-const DecoratedTermGroup = decorate(TermGroup, 'TermGroup');
 
 export default TermGroup;
 

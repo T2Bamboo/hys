@@ -10,7 +10,7 @@
   --hys-scrollbar-thumb: #424242;
   --hys-destructive: #f87171;
 }
-#hyper[data-custom-background] {
+#hys[data-custom-background] {
   --hys-panel: var(--hys-background);
   --hys-input: color-mix(in srgb, var(--hys-foreground) 9%, transparent);
   --hys-secondary: var(--hys-input);

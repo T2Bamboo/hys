@@ -1,19 +1,14 @@
-import type {HyperDispatch} from '../types/hyper';
+import type {HysDispatch} from '../types/hys';
 
 import {closeSearch} from '../store/actions/sessions';
 import {getKeymaps} from '../config/config';
 
-const defaults: Record<string, (event: KeyboardEvent, dispatch: HyperDispatch) => void> = {
+const commands: Record<string, (event: KeyboardEvent, dispatch: HysDispatch) => void> = {
   'editor:search-close': (e, dispatch) => {
     dispatch(closeSearch(undefined, e));
     window.focusActiveTerm();
   }
 };
-
-let commands = {...defaults};
-export function clearCommands() {
-  commands = {...defaults};
-}
 
 export const getRegisteredKeys = () => {
   const keymaps = getKeymaps();
@@ -25,14 +20,6 @@ export const getRegisteredKeys = () => {
     });
     return result;
   }, {});
-};
-
-export const registerCommandHandlers = (cmds: typeof commands) => {
-  if (!cmds) {
-    return;
-  }
-
-  commands = Object.assign(commands, cmds);
 };
 
 export const getCommandHandler = (command: string) => {

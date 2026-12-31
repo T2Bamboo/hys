@@ -25,8 +25,7 @@ import {
   UI_LEAVE_FULLSCREEN
 } from '../constants/ui';
 import {UPDATE_AVAILABLE} from '../constants/updater';
-import type {uiState, Mutable, IUiReducer} from '../../types/hyper';
-import {decorateUIReducer} from '../../plugins/hooks';
+import type {uiState, Mutable, IUiReducer} from '../../types/hys';
 
 const isWindows = ['Windows', 'Win16', 'Win32', 'WinCE'].includes(navigator.platform) || /Win/.test(navigator.platform);
 
@@ -460,4 +459,4 @@ const reducer: IUiReducer = (state = initial, action) => {
   return state_;
 };
 
-export default decorateUIReducer(reducer);
+export default reducer;

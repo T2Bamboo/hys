@@ -8,7 +8,7 @@ import {VscRegex} from 'react-icons/vsc';
 import {VscWholeWord} from 'react-icons/vsc';
 import clsx from 'clsx';
 
-import type {SearchBoxProps} from '../../types/hyper';
+import type {SearchBoxProps} from '../../types/hys';
 
 type SearchButtonColors = {
   foregroundColor: string;

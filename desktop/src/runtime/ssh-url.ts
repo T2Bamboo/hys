@@ -17,7 +17,7 @@ function validHost(host: string) {
   return host.length <= 253 && host.replace(/\.$/, '').split('.').every(part => label.test(part));
 }
 
-// Plugins can also send a structured destination directly through window.rpc.
+// Validate structured destinations as well as URLs.
 export function validDestination(value: SSHDestination) {
   if (typeof value?.host !== 'string' || !validHost(value.host)) return false;
   const {user, port} = value;

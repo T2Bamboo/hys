@@ -12,7 +12,6 @@ const HELP: &str = "Hys terminal
   hys theme list | enable ID | disable ID | use ID | use default | update [ID] | remove ID
   hys sync [--locked]
   hys rollback
-  hys migrate
   hys config path
 Use local:NAME for a folder in extensions/local. Only install trusted JS.
 ID is OWNER/REPO --name NAME or OWNER/REPO#NAME for a shared repository.";
@@ -47,7 +46,6 @@ pub fn handle() -> bool {
                 | "theme"
                 | "sync"
                 | "rollback"
-                | "migrate"
                 | "config"
                 | "--version"
                 | "-V"

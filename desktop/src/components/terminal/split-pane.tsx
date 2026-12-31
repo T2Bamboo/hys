@@ -2,7 +2,7 @@ import React, {useState, useEffect, useRef, forwardRef} from 'react';
 
 import sum from 'lodash/sum';
 
-import type {SplitPaneProps} from '../../types/hyper';
+import type {SplitPaneProps} from '../../types/hys';
 
 const SplitPane = forwardRef<HTMLDivElement, SplitPaneProps>((props, ref) => {
   const dragListeners = useRef<AbortController | null>(null);

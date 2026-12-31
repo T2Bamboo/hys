@@ -42,8 +42,7 @@ impl Drop for Session {
 #[derive(Default, Clone)]
 struct Sessions(Arc<Mutex<HashMap<(String, String), Session>>>);
 
-// Keep launch requests until the terminal WebView (possibly created by a
-// window decorator) has registered its listeners.
+// Queue launch requests until the terminal has registered its listeners.
 #[derive(Default)]
 struct OpenRequests {
     pending: Vec<String>,
@@ -211,7 +210,6 @@ fn resolve_cwd(inherited: Option<PathBuf>, configured: &str, home: PathBuf) -> P
         .unwrap_or(home)
 }
 
-// Hyper passes the resolved directory and session ID to decorators before spawning.
 #[tauri::command]
 async fn terminal_context(
     window: WebviewWindow,
@@ -365,69 +363,25 @@ fn terminal_close(window: WebviewWindow, state: tauri::State<Sessions>, uid: Str
     state.close(window.label(), &uid);
 }
 
-#[derive(Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct WindowOptions {
-    title: String,
-    width: f64,
-    height: f64,
-    resizable: bool,
-    always_on_top: bool,
-}
-
 #[tauri::command]
-fn terminal_window_defaults(app: tauri::AppHandle) -> WindowOptions {
-    let config = &app.config().app.windows[0];
-    WindowOptions {
-        title: config.title.clone(),
-        width: config.width,
-        height: config.height,
-        resizable: config.resizable,
-        always_on_top: config.always_on_top,
-    }
-}
-
-#[tauri::command]
-async fn terminal_window(
-    window: WebviewWindow,
-    profile: Option<String>,
-    uid: String,
-    options: WindowOptions,
-    replace_launcher: bool,
-    warnings: Vec<String>,
-) -> Result<(), String> {
+async fn terminal_window(window: WebviewWindow, profile: Option<String>) -> Result<(), String> {
     let app = window.app_handle();
     let mut config = app.config().app.windows[0].clone();
-    // The native label is unique even if a plugin assigns a constant Hyper UID.
     config.label = format!("terminal-{}", Uuid::new_v4());
     config.visible = true;
-    config.title = options.title;
-    config.width = options.width;
-    config.height = options.height;
-    config.resizable = options.resizable;
-    config.always_on_top = options.always_on_top;
-    let mut url = tauri::Url::parse("https://localhost/index.html").unwrap();
-    url.query_pairs_mut().append_pair("uid", &uid);
     if let Some(profile) = profile {
+        let mut url = tauri::Url::parse("https://localhost/index.html").unwrap();
         url.query_pairs_mut().append_pair("profile", &profile);
+        config.url = tauri::WebviewUrl::App(url.as_str()["https://localhost/".len()..].into());
     }
-    for warning in warnings {
-        url.query_pairs_mut().append_pair("windowWarning", &warning);
-    }
-    config.url = tauri::WebviewUrl::App(url.as_str()["https://localhost/".len()..].into());
     let terminal = tauri::WebviewWindowBuilder::from_config(app, &config)
         .and_then(|builder| builder.build())
         .map_err(|e| e.to_string())?;
-    if replace_launcher && window.label() == "main" {
-        let _ = window.destroy();
-    }
     let _ = terminal.set_focus();
     Ok(())
 }
 
 pub fn run() {
-    // The first WebView either becomes the terminal or prepares plugin options
-    // for a dedicated native window.
     let mut context = tauri::generate_context!();
     context.config_mut().app.windows[0].visible = false;
     let requests = OpenRequests {
@@ -478,15 +432,13 @@ pub fn run() {
             terminal_write,
             terminal_resize,
             terminal_close,
-            terminal_window_defaults,
             terminal_window,
             extensions::hys_config,
             extensions::open_config,
             extensions::extension_action,
             extensions::recover_extensions,
             extensions::vibrancy,
-            extensions::install_plugins,
-            extensions::finish_plugin_install
+            extensions::choose_workspace
         ])
         .build(context)
         .expect("Failed to build Hys")
@@ -520,7 +472,7 @@ mod tests {
     }
 
     #[test]
-    fn configured_shell_receives_arguments_directory_and_decorated_environment() {
+    fn configured_shell_receives_arguments_directory_and_environment() {
         let folder = env::temp_dir().canonicalize().unwrap();
         let options = Options {
             shell: "/bin/sh".into(),

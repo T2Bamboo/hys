@@ -1,4 +1,4 @@
-import type {ITermState} from '../types/hyper';
+import type {ITermState} from '../types/hys';
 
 export default function findBySession(termGroupState: ITermState, sessionUid: string) {
   const {termGroups} = termGroupState;

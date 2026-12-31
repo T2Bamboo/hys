@@ -12,8 +12,7 @@ import {
   SESSION_SET_CWD,
   SESSION_SEARCH
 } from '../constants/sessions';
-import type {sessionState, session, Mutable, ISessionReducer} from '../../types/hyper';
-import {decorateSessionsReducer} from '../../plugins/hooks';
+import type {sessionState, session, Mutable, ISessionReducer} from '../../types/hys';
 
 const initialState: sessionState = Immutable<Mutable<sessionState>>({
   sessions: {},
@@ -132,4 +131,4 @@ const reducer: ISessionReducer = (state = initialState, action) => {
   }
 };
 
-export default decorateSessionsReducer(reducer);
+export default reducer;

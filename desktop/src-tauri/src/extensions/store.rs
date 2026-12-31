@@ -97,6 +97,20 @@ pub fn read(root: &Path) -> Result<State> {
     current(root)
 }
 
+pub fn set_workspace(root: &Path, folder: Option<&Path>) -> Result<()> {
+    let _guard = guard(root)?;
+    let mut config = current(root)?.config;
+    if let Some(path) = folder {
+        if !path.is_absolute() || !path.is_dir() {
+            return Err("Choose an existing workspace folder".into());
+        }
+        config["settings"]["workingDirectory"] = json!(path);
+    } else if let Some(settings) = config["settings"].as_object_mut() {
+        settings.remove("workingDirectory");
+    }
+    write_json(&root.join("hys.json"), &config)
+}
+
 #[derive(Serialize, Deserialize)]
 pub struct Backup {
     pub previous: State,

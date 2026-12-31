@@ -2,17 +2,13 @@ import {openUrl} from '@tauri-apps/plugin-opener';
 import {forwardRef} from 'react';
 
 import {HYS_RELEASES} from '../../store/constants/updater';
-import type {NotificationsProps} from '../../types/hyper';
-import {decorate} from '../../plugins/decorators';
+import type {NotificationsProps} from '../../types/hys';
 
-import Notification_ from './notification';
-
-const Notification = decorate(Notification_, 'Notification');
+import Notification from './notification';
 
 const Notifications = forwardRef<HTMLDivElement, NotificationsProps>((props, ref) => {
   return (
     <div className="notifications_view" ref={ref}>
-      {props.customChildrenBefore}
       {props.fontShowing && (
         <Notification
           key="font"
@@ -86,7 +82,6 @@ const Notifications = forwardRef<HTMLDivElement, NotificationsProps>((props, ref
           </a>
         </Notification>
       )}
-      {props.customChildren}
 
       <style>{`
         .notifications_view {

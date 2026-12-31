@@ -15,17 +15,14 @@ import {Unicode11Addon} from 'xterm-addon-unicode11';
 import {WebLinksAddon} from 'xterm-addon-web-links';
 import {WebglAddon} from 'xterm-addon-webgl';
 
-import type {TermProps} from '../../types/hyper';
+import type {TermProps} from '../../types/hys';
 import terms from '../../runtime/term-registry';
 
 import {bindTextReplacement} from '../../runtime/ime';
-import {decorate} from '../../plugins/decorators';
 
-import _SearchBox from './search-box';
+import SearchBox from './search-box';
 
 import 'xterm/css/xterm.css';
-
-const SearchBox = decorate(_SearchBox, 'SearchBox');
 
 const isWindows = ['Windows', 'Win16', 'Win32', 'WinCE'].includes(navigator.platform) || /Win/.test(navigator.platform);
 
@@ -200,7 +197,6 @@ export default class Term extends React.PureComponent<
         } else if (!isWebgl2Supported()) {
           console.warn('WebGL2 is not supported on your machine. Falling back to canvas-based rendering.');
         } else {
-          // Experimental WebGL renderer needs some more glue-code to make it work on Hyper.
           // If you're working on enabling back WebGL, you will also need to look into `xterm-addon-ligatures` support for that renderer.
           useWebGL = true;
         }
@@ -232,13 +228,13 @@ export default class Term extends React.PureComponent<
         this.term.loadAddon(new ImageAddon());
       }
     } else {
-      // React decorators can remount while a live PTY keeps its xterm and scrollback.
+      // Reattach xterm with its scrollback after a pane moves.
       this.term.options = this.termOptions;
       this.fitAddon = props.fitAddon!;
       this.searchAddon = props.searchAddon!;
     }
 
-    // The same xterm can outlive a decorator. Use the current pane's key setting.
+    // Use the current pane's key setting.
     const links = new WebLinksAddon((event, uri) => {
       const key = this.props.webLinksActivationKey;
       if (event && (!key || event[`${key}Key`])) window.rpc.emit('open external', {url: uri});
@@ -315,17 +311,6 @@ export default class Term extends React.PureComponent<
     );
 
     terms[this.props.uid] = this;
-  }
-
-  getTermDocument() {
-    console.warn(
-      'The underlying terminal engine of Hyper no longer ' +
-        'uses iframes with individual `document` objects for each ' +
-        'terminal instance. This method call is retained for ' +
-        "backwards compatibility reasons. It's ok to attach directly" +
-        'to the `document` object of the main `window`.'
-    );
-    return document;
   }
 
   onMouseUp = (e: React.MouseEvent) => {
@@ -514,9 +499,7 @@ export default class Term extends React.PureComponent<
   render() {
     return (
       <div className={`term_fit ${this.props.isTermActive ? 'term_active' : ''}`} onMouseUp={this.onMouseUp}>
-        {this.props.customChildrenBefore}
         <div ref={this.onTermWrapperRef} className="term_fit term_wrapper" onContextMenu={this.onContextMenu} />
-        {this.props.customChildren}
         {this.props.search ? (
           <SearchBox
             next={this.searchNext}

@@ -13,7 +13,7 @@ hys theme use 2noScript/hys-plugins --name hys-midnight
 hys plugin list
 ```
 
-Trong **Settings ⚙ → Plugins** hoặc **Plugins → Manage Plugins & Themes…** (⇧⌘U), nhập `2noScript/hys-plugins`, chọn **Browse repo** rồi **Preview → Install** ở gói muốn dùng. Có thể nhập thẳng ID vào ô **Plugin ID**. Script được bật sau khi cài. Dùng công tắc trong **Scripts**, **Themes** hoặc **Legacy plugins** để bật, tắt từng gói. Bật theme mới sẽ thay thế theme hiện tại. Tắt theme đang dùng để quay lại giao diện mặc định. Thử lệnh **Plugins → status.show** để xem thông báo.
+Trong **Settings ⚙ → Plugins** hoặc **Plugins → Manage Plugins & Themes…** (⇧⌘U), nhập `2noScript/hys-plugins`, chọn **Browse repo** rồi **Preview → Install** ở gói muốn dùng. Có thể nhập thẳng ID vào ô **Plugin ID**. Script được bật sau khi cài. Dùng công tắc trong **Scripts** hoặc **Themes** để bật, tắt từng gói. Bật theme mới sẽ thay thế theme hiện tại. Tắt theme đang dùng để quay lại giao diện mặc định. Thử lệnh **Plugins → status.show** để xem thông báo.
 
 | Thao tác | Lệnh |
 | --- | --- |
@@ -147,7 +147,7 @@ flowchart TD
 }
 ```
 
-Trong `hys.json`, `name` lưu giá trị `items[].id`. Hai mảng `plugins` và `themes` giữ cấu trúc tương thích với bản Hys trước. Cài bằng CLI hoặc giao diện sẽ tự đưa gói vào mảng tương ứng.
+Trong `hys.json`, `name` lưu giá trị `items[].id`. Hys lưu script trong `plugins` và theme trong `themes`. Cài bằng CLI hoặc giao diện sẽ tự đưa gói vào mảng tương ứng.
 
 | Đường dẫn trong thư mục cấu hình | Chức năng |
 | --- | --- |
@@ -187,9 +187,9 @@ Hys gọi `activate` đồng bộ trong WebView. Hàm có thể trả về một
 }
 ```
 
-Theme chỉ chứa JSON. Màu dùng HEX 3, 4, 6 hoặc 8 ký tự sau dấu #. Hỗ trợ thêm `cursorAccentColor`, màu ANSI trong [cấu hình mặc định](../desktop/src/config/defaults.json) và `vibrancy` trên macOS với `dark`, `light`, `sidebar` hoặc `window`. Thứ tự ưu tiên tăng dần là mặc định Hys → theme → settings người dùng → profile → các hook tương thích đang hoạt động. Hys cập nhật xterm trên phiên PTY hiện có.
+Theme chỉ chứa JSON. Màu dùng HEX 3, 4, 6 hoặc 8 ký tự sau dấu #. Hỗ trợ thêm `cursorAccentColor`, màu ANSI trong [cấu hình mặc định](../desktop/src/config/defaults.json) và `vibrancy` trên macOS với `dark`, `light`, `sidebar` hoặc `window`. Thứ tự ưu tiên tăng dần là mặc định Hys → theme → settings người dùng → profile. Hys cập nhật xterm trên phiên PTY hiện có.
 
-## 6. Phát triển trên macOS và tương thích
+## 6. Phát triển trên macOS
 
 Từ gốc Hys, chạy `bun install` và `bun run build --debug --bundles app`. Tạo liên kết CLI khi cài lần đầu và tải mã nguồn kho plugin khi cần chỉnh sửa.
 
@@ -210,13 +210,6 @@ Repo cũ chứa `hys-extension.json` ở gốc vẫn cài được khi bỏ `--n
 
 Nếu đã cài Hys Status từ repo riêng, tắt bản đó bằng `hys plugin disable 2noScript/hys-status` trước khi cài bản trong kho chung để tránh trùng lệnh `status.show`. Chọn theme trong kho mới bằng `theme use`. Các gói đã ghim vào repo cũ giữ nguyên nguồn tới khi người dùng chuyển.
 
-### Chuyển từ bản đang dùng
-
-- **Start fresh** ghi lựa chọn dùng cấu hình sạch. Hys chỉ kiểm tra sự tồn tại của `hyper.json` bên trong thư mục Hys khi xét chuyển cấu hình. Hys chạy độc lập với ứng dụng Hyper, `~/.hyper.js` và kho plugin bên ngoài.
-- **General → Previous Hys settings → Import** hoặc `hys migrate` dùng khi cấu hình Hys còn mặc định. Hys sao lưu thành `hyper.before-hys.json`, chuyển profile, shell, font, phím tắt và các thiết lập riêng. Những giá trị trùng mặc định được kế thừa để theme có thể cấp màu. Có thể dùng **Undo last change** ngay sau khi chuyển.
-- Các gói đã có trong thư mục Hys được khai báo tại `compatibility.plugins`, `compatibility.localPlugins` và `compatibility.disabledPlugins`. Tùy chọn **Sync legacy npm** cài lại danh sách npm của Hys với `--ignore-scripts`. Nếu trước đây chỉ cài trong Hyper, kiểm tra thông báo thiếu gói trước khi đồng bộ. Xóa mục `compatibility` để ngừng nạp toàn bộ gói cũ.
-- Khi chuyển, Hys nhận diện `shades-of-purple-hyper` và `hyper-transparent-dynamic` trong `compatibility.themePlugins`. Chọn theme Hys sẽ tạm ngưng những gói trong danh sách này. Dùng `hys theme use default` để khôi phục. Có thể thêm tên các plugin giao diện cũ khác vào danh sách đó.
-
 ## 7. Checklist triển khai
 
 ### Hợp đồng giữa CLI, Rust và WebView
@@ -229,7 +222,6 @@ Nếu đã cài Hys Status từ repo riêng, tắt bản đó bằng `hys plugin
 | Sửa cấu hình ở hai nơi | Khóa ghi theo thư mục Hys, so sánh trạng thái lúc chuẩn bị với trạng thái lúc lưu |
 | Thiếu gói hoặc tệp bị thay đổi | Báo chính xác tên gói, giữ shell dùng được, cho phép sửa bằng sync |
 | Hoàn tác | Khôi phục cấu hình cùng phiên bản đã khóa trước lần đổi gần nhất |
-| Chuyển bản cũ | Chỉ đọc tệp của phiên bản Hys trước khi chọn chuyển, giữ một bản sao để đối chiếu |
 
 ### Kiểm thử trên macOS
 
@@ -240,7 +232,6 @@ Nếu đã cài Hys Status từ repo riêng, tắt bản đó bằng `hys plugin
 - [x] Thử ID trùng, đường dẫn sai, thiếu tên, loại gói sai và cập nhật một gói độc lập trong kiểm thử Rust.
 
 - [x] Cấu hình `hys.json`, CLI và ứng dụng cùng dùng một thư mục. Mở thư mục hoặc SSH vẫn đi qua luồng mở terminal.
-- [x] Chuyển cấu hình một lần trên bản sao dữ liệu Hys. Đọc được cả hai plugin giao diện phiên bản 1.2.0 từ thư mục ứng dụng.
 - [x] Cài plugin, xem trước theme local trong hộp thoại Preview và đổi qua lại giữa Hys Midnight với giao diện đã chuyển trong ứng dụng macOS. PID của shell giữ nguyên.
 - [x] Kiểm thử lệnh, hủy đăng ký, nạp lại, kích hoạt lỗi, ưu tiên màu và profile, Telex, tab, pane.
 - [x] Kiểm thử phản hồi GitHub mô phỏng với hai gói mẫu. Kiểm tra khóa commit, đọc offline, thay đổi tệp, tải lại, cập nhật, xung đột khi ghi, phục hồi và hoàn tác.
@@ -252,6 +243,6 @@ Nếu đã cài Hys Status từ repo riêng, tắt bản đó bằng `hys plugin
 
 ### Mã nguồn
 
-- [Lệnh CLI](../desktop/src-tauri/src/extensions/cli.rs), [quản lý gói và chuyển cấu hình](../desktop/src-tauri/src/extensions/manager.rs), [GitHub](../desktop/src-tauri/src/extensions/github.rs), [danh mục](../desktop/src-tauri/src/extensions/catalog.rs), [manifest](../desktop/src-tauri/src/extensions/package.rs), [lưu trữ](../desktop/src-tauri/src/extensions/store.rs).
-- [Giao diện quản lý](../desktop/src/components/settings/plugin-settings.tsx), [cấu hình](../desktop/src/config/config.ts), [API plugin](../desktop/src/plugins/api.ts), [bộ nạp tương thích](../desktop/src/plugins/loader.ts).
+- [Lệnh CLI](../desktop/src-tauri/src/extensions/cli.rs), [quản lý gói](../desktop/src-tauri/src/extensions/manager.rs), [GitHub](../desktop/src-tauri/src/extensions/github.rs), [danh mục](../desktop/src-tauri/src/extensions/catalog.rs), [manifest](../desktop/src-tauri/src/extensions/package.rs), [lưu trữ](../desktop/src-tauri/src/extensions/store.rs).
+- [Giao diện quản lý](../desktop/src/components/settings/plugin-settings.tsx), [cấu hình](../desktop/src/config/config.ts), [API plugin](../desktop/src/plugins/api.ts).
 - [Kiểm thử Rust](../desktop/src-tauri/src/extensions/tests/native.rs), [kiểm thử WebView và plugin](../desktop/src/tests/runtime.test.ts).

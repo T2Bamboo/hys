@@ -1,6 +1,6 @@
 import React, {forwardRef, useEffect, useState} from 'react';
 
-import type {NotificationProps} from '../../types/hyper';
+import type {NotificationProps} from '../../types/hys';
 
 const Notification = forwardRef<HTMLDivElement, React.PropsWithChildren<NotificationProps>>((props, ref) => {
   const [dismissing, setDismissing] = useState(false);
@@ -41,14 +41,12 @@ const Notification = forwardRef<HTMLDivElement, React.PropsWithChildren<Notifica
         if (dismissing && event.target === event.currentTarget) props.onDismiss();
       }}
     >
-      {props.customChildrenBefore}
       {props.children || props.text}
       {props.userDismissable ? (
         <a className="notification_dismissLink" onClick={handleDismiss} style={{color: props.userDismissColor}}>
           [x]
         </a>
       ) : null}
-      {props.customChildren}
 
       <style>{`
         .notification_indicator {
