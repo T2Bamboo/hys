@@ -1,37 +1,26 @@
-# Web2AI Desktop
+# Hys Desktop
 
-Desktop application for **Web2AI API**, managing DeepSeek, Gemini, and Meta AI profiles, API keys, and the local OpenAI-compatible gateway on `http://127.0.0.1:8088`.
+Hys opens a terminal using Tauri, a Rust PTY, React, xterm and Zustand. Run these commands from the repository root.
 
----
-
-## Features
-
-- **Embedded Local Gateway**: Automatically starts on `http://127.0.0.1:8088` on launch and stops cleanly on exit.
-- **System Tray Menu**:
-  - **Open Web2AI API** — Show and focus the main window
-  - **Open API Docs** — Open `http://127.0.0.1:8088/docs` in your browser
-  - **Restart Backend** — Restart the embedded HTTP server
-  - **Quit** — Stop the server and exit
-- **Unified Dashboard**: Manage profiles, generate/revoke API keys, monitor gateway health, and test completions in the Playground.
-- **Function Tool Calling**: Client-defined functions, strict argument validation, parallel calls and JSON/SSE tool results. The client executes tools; see the [SDK examples and limits](https://github.com/2noScript/web2ai-api/blob/ae938ea974148862d1f4227aeb3cb1a3aa5afff7/docs/TOOL_CALLING.md).
-- **Backend Error Reporting**: Failed API starts report permission or port errors in the Gateway panel and can be retried.
-
----
-
-## Development
-
-```bash
-cd desktop
+```sh
 bun install
-bun run desktop:dev
+bun run dev
 ```
 
-The frontend uses port `5290`; the embedded API uses port `8088`. Debug builds skip API-key checks by default. To test authentication, launch with `REQUIRE_API_KEY=true DISABLE_AUTH=false bun run desktop:dev`.
+On macOS, use `⌘T` for a tab, `⌘D` for a split to the right, `⇧⌘D` for a split below and `⌘W` to close the current pane. Choose **Window → Move Tab Left** or **Move Tab Right** to reorder the active tab with its panes. Use `⌘F` to search and `Esc` to return to the shell.
 
-| Command | Description |
-|---|---|
-| `bun run dev` | Run frontend dev server only (`http://localhost:5290`) |
-| `bun run desktop:dev` | Launch the desktop app with hot-reload |
-| `bun run typecheck` | Run TypeScript type checking |
-| `bun run lint` | Run ESLint |
-| `bun run desktop:build` | Build production frontend and desktop bundle |
+Choose a profile under **Shell** on macOS or **File** on Windows and Linux to open a tab, window or split. Right-click the terminal for editing and shell commands. With `quickEdit` enabled, right-click copies the selection or pastes when the selection is empty.
+
+The desktop executable accepts directory paths and `ssh://user@host:port` URLs. Each opens its own tab. For example, from the repository root after a macOS debug build, run `open -a "$PWD/desktop/src-tauri/target/debug/bundle/macos/Hys.app" "$PWD"` to open the project directory. Hys passes the directory directly to the PTY and sends SSH commands after the new shell produces its first output.
+
+Choose **Plugins → Import Hyper Settings & Plugins** to import `hyper.json` or a static `.hyper.js` object. Hys saves the previous settings as `hyper.before-import.json`. The macOS configuration directory is `~/Library/Application Support/com.2noscript.hys/`.
+
+Use **Hys → Settings…** to edit `hyper.json`. List npm packages in `plugins` and local directories in `localPlugins`. **Plugins → Local Plugins** opens the local directory. After import, Hys also looks for missing packages in Hyper's plugin directory. **Reload Plugins** reloads the code in the current window.
+
+- Pin a version with `name@1.2.0` or Hyper's `name#1.2.0`. Put bare package names in the top-level `disabledPlugins` array to skip npm or local plugins while keeping their order. Remove a name from that array to enable it again.
+- Choose **Plugins → Install / Update Plugins** (`⇧⌘U` on macOS) to sync the npm directory with `plugins`. Removing an entry and running the command removes it from the requested packages. An empty list clears the active npm directory. Local plugins live in a separate folder.
+- Hys runs npm with `--ignore-scripts`. On macOS it also looks for npm under Homebrew and nvm. Hys checks active modules, keymaps and profiles before switching versions. A failed check leaves the previous npm installation active, including after restart.
+
+Load trusted plugins only. CommonJS plugins run inside the terminal WebView with access to shell input and output. Hys provides selected Hyper and Electron APIs. Native Node modules, arbitrary Node APIs and executable configuration scripts require porting. See the [compatibility checklist](../docs/hyper-plugins-themes.md).
+
+Choose **Hys → Hys Releases…** for manual desktop updates from [2noScript/hys](https://github.com/2noScript/hys/releases).

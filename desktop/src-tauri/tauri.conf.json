@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Web2AI",
+  "productName": "Hys",
   "version": "0.1.13",
-  "identifier": "com.web2ai.desktop",
+  "identifier": "com.2noscript.hys",
   "build": {
     "beforeDevCommand": "bun run dev",
     "devUrl": "http://localhost:5290",
@@ -10,59 +10,32 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "macOSPrivateApi": true,
-    "security": {
-      "csp": null
-    },
     "windows": [
       {
         "label": "main",
-        "title": "Web2AI API",
+        "title": "Hys",
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
-        "width": 1200,
-        "height": 820,
-        "minWidth": 960,
-        "minHeight": 640,
-        "resizable": true
-      },
-      {
-        "label": "pet",
-        "title": "Web2AI Pet",
-        "url": "index.html",
-        "width": 280,
-        "height": 200,
-        "transparent": true,
-        "decorations": false,
-        "alwaysOnTop": true,
-        "skipTaskbar": true,
-        "shadow": false,
-        "resizable": false,
-        "visible": true
+        "width": 1020,
+        "height": 680,
+        "minWidth": 460,
+        "minHeight": 260,
+        "backgroundColor": "#00000000",
+        "transparent": true
       }
-    ]
+    ],
+    "macOSPrivateApi": true
   },
   "bundle": {
     "active": true,
     "targets": "all",
-    "createUpdaterArtifacts": true,
     "icon": [
-      "icons/32x32.png",
-      "icons/128x128.png",
-      "icons/128x128@2x.png",
-      "icons/icon.icns",
-      "icons/icon.ico"
-    ],
-    "macOS": {
-      "entitlements": "Entitlements.plist"
-    }
+      "icons/hys/32x32.png",
+      "icons/hys/128x128.png",
+      "icons/hys/128x128@2x.png",
+      "icons/hys/icon.icns",
+      "icons/hys/icon.ico"
+    ]
   },
-  "plugins": {
-    "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEFBNzA1MzgwMDA0MUJGMkUKUldRdXYwRUFnRk53cWpUU1RuUjFnOElveW1SS1NrRjlGcEdXUnZUQ3dib3hiU2ROSE0wc0hQMFkK",
-      "endpoints": [
-        "https://github.com/2noScript/web2ai-api/releases/latest/download/latest.json"
-      ]
-    }
-  }
+  "plugins": {}
 }

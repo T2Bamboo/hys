@@ -1,0 +1,563 @@
+{
+  "platform": "macOS 26.2 (25C56)",
+  "shell": "/bin/sh",
+  "windowCSSPixels": [
+    920,
+    560
+  ],
+  "hyper": "3.4.1",
+  "hys": "0.1.13 debug",
+  "cases": {
+    "purple": {
+      "uiAndTermProps": {
+        "backgroundColor": "#1E1D40",
+        "foregroundColor": "#c7c7c7",
+        "cursorColor": "#FFCB6B",
+        "selectionColor": "rgba(20, 201, 184, 0.5)",
+        "fontFamily": "Menlo",
+        "fontSize": 15,
+        "padding": "12px 14px",
+        "cursorShape": "BLOCK",
+        "lineHeight": 1,
+        "colors": {
+          "black": "#000000",
+          "red": "#D90429",
+          "green": "#3ad900",
+          "yellow": "#FAD000",
+          "blue": "#6943ff",
+          "magenta": "#ff2c70",
+          "cyan": "#80fcff",
+          "white": "#c7c7c7",
+          "lightBlack": "#808080",
+          "lightRed": "#ff0000",
+          "lightGreen": "#33ff00",
+          "lightYellow": "#ffff00",
+          "lightBlue": "#0066ff",
+          "lightMagenta": "#cc00ff",
+          "lightCyan": "#00ffff",
+          "lightWhite": "#ffffff",
+          "limeGreen": "#32CD32",
+          "lightCoral": "#F08080"
+        }
+      },
+      "commandHits": 1,
+      "hyper": {
+        "react": "17.0.2",
+        "devicePixelRatioByStage": {
+          "single": 2,
+          "split": 2,
+          "tab": 2,
+          "back": 2
+        },
+        "firstObservedRendererHooks": [
+          "onRendererWindow",
+          "reduceUI",
+          "decorateTerms",
+          "getTermProps"
+        ],
+        "actionSample": [
+          "CONFIG_LOAD",
+          "CONFIG_RELOAD",
+          "INIT",
+          "TERM_GROUP_REQUEST",
+          "UI_FONT_SMOOTHING_SET",
+          "SESSION_ADD",
+          "SESSION_RESIZE",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_SET_XTERM_TITLE",
+          "UI_COMMAND_EXEC",
+          "SESSION_REQUEST",
+          "SESSION_ADD",
+          "SESSION_RESIZE",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_SET_XTERM_TITLE",
+          "SESSION_RESIZE",
+          "TERM_GROUP_REQUEST",
+          "SESSION_ADD",
+          "SESSION_RESIZE",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_SET_XTERM_TITLE",
+          "UI_MOVE_TO",
+          "SESSION_SET_ACTIVE"
+        ]
+      },
+      "hys": {
+        "react": "19.2.8",
+        "devicePixelRatioByStage": {
+          "single": 1,
+          "split": 1,
+          "tab": 2,
+          "back": 2
+        },
+        "firstObservedRendererHooks": [
+          "onRendererWindow",
+          "decorateConfig",
+          "reduceUI",
+          "decorateTerms",
+          "getTermProps"
+        ],
+        "actionSample": [
+          "CONFIG_LOAD",
+          "INIT",
+          "TERM_GROUP_REQUEST",
+          "SESSION_ADD",
+          "SESSION_RESIZE",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_SET_XTERM_TITLE",
+          "UI_FONT_SMOOTHING_SET",
+          "UI_COMMAND_EXEC",
+          "SESSION_REQUEST",
+          "SESSION_ADD",
+          "SESSION_RESIZE",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA"
+        ]
+      }
+    },
+    "transparent": {
+      "uiAndTermProps": {
+        "backgroundColor": "rgba(30, 29, 64, 0.8)",
+        "foregroundColor": "#c7c7c7",
+        "cursorColor": "#FFCB6B",
+        "selectionColor": "rgba(20, 201, 184, 0.5)",
+        "fontFamily": "Menlo",
+        "fontSize": 15,
+        "padding": "12px 14px",
+        "cursorShape": "BLOCK",
+        "lineHeight": 1,
+        "colors": {
+          "black": "#000000",
+          "red": "#D90429",
+          "green": "#3ad900",
+          "yellow": "#FAD000",
+          "blue": "#6943ff",
+          "magenta": "#ff2c70",
+          "cyan": "#80fcff",
+          "white": "#c7c7c7",
+          "lightBlack": "#808080",
+          "lightRed": "#ff0000",
+          "lightGreen": "#33ff00",
+          "lightYellow": "#ffff00",
+          "lightBlue": "#0066ff",
+          "lightMagenta": "#cc00ff",
+          "lightCyan": "#00ffff",
+          "lightWhite": "#ffffff",
+          "limeGreen": "#32CD32",
+          "lightCoral": "#F08080"
+        }
+      },
+      "commandHits": 1,
+      "hyper": {
+        "react": "17.0.2",
+        "devicePixelRatioByStage": {
+          "single": 2,
+          "split": 2,
+          "tab": 2,
+          "back": 2
+        },
+        "firstObservedRendererHooks": [
+          "onRendererWindow",
+          "reduceUI",
+          "decorateTerms",
+          "getTermProps"
+        ],
+        "actionSample": [
+          "CONFIG_LOAD",
+          "CONFIG_RELOAD",
+          "INIT",
+          "TERM_GROUP_REQUEST",
+          "UI_FONT_SMOOTHING_SET",
+          "SESSION_ADD",
+          "SESSION_RESIZE",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_SET_XTERM_TITLE",
+          "UI_COMMAND_EXEC",
+          "SESSION_REQUEST",
+          "SESSION_ADD",
+          "SESSION_RESIZE",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_SET_XTERM_TITLE",
+          "SESSION_RESIZE",
+          "TERM_GROUP_REQUEST",
+          "SESSION_ADD",
+          "SESSION_RESIZE",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_SET_XTERM_TITLE",
+          "UI_MOVE_TO",
+          "SESSION_SET_ACTIVE"
+        ]
+      },
+      "hys": {
+        "react": "19.2.8",
+        "devicePixelRatioByStage": {
+          "single": 1,
+          "split": 2,
+          "tab": 2,
+          "back": 2
+        },
+        "firstObservedRendererHooks": [
+          "onRendererWindow",
+          "decorateConfig",
+          "reduceUI",
+          "decorateTerms",
+          "getTermProps"
+        ],
+        "actionSample": [
+          "CONFIG_LOAD",
+          "INIT",
+          "TERM_GROUP_REQUEST",
+          "SESSION_ADD",
+          "SESSION_RESIZE",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_SET_XTERM_TITLE",
+          "UI_FONT_SMOOTHING_SET",
+          "UI_COMMAND_EXEC",
+          "SESSION_SET_ACTIVE",
+          "SESSION_REQUEST",
+          "SESSION_ADD",
+          "SESSION_RESIZE",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_SET_XTERM_TITLE",
+          "TERM_GROUP_REQUEST",
+          "SESSION_ADD",
+          "SESSION_RESIZE",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA"
+        ]
+      }
+    },
+    "off": {
+      "uiAndTermProps": {
+        "backgroundColor": "#1E1D40",
+        "foregroundColor": "#c7c7c7",
+        "cursorColor": "#FAD000",
+        "selectionColor": "rgba(20, 201, 184, 0.5)",
+        "fontFamily": "Menlo",
+        "fontSize": 15,
+        "padding": "12px 14px",
+        "cursorShape": "BLOCK",
+        "lineHeight": 1,
+        "colors": {
+          "black": "#000000",
+          "red": "#D90429",
+          "green": "#3ad900",
+          "yellow": "#FAD000",
+          "blue": "#6943ff",
+          "magenta": "#ff2c70",
+          "cyan": "#80fcff",
+          "white": "#c7c7c7",
+          "lightBlack": "#808080",
+          "lightRed": "#ff0000",
+          "lightGreen": "#33ff00",
+          "lightYellow": "#ffff00",
+          "lightBlue": "#0066ff",
+          "lightMagenta": "#cc00ff",
+          "lightCyan": "#00ffff",
+          "lightWhite": "#ffffff",
+          "limeGreen": "#32CD32",
+          "lightCoral": "#F08080"
+        }
+      },
+      "commandHits": 0,
+      "hyper": {
+        "react": "17.0.2",
+        "devicePixelRatioByStage": {
+          "single": 2,
+          "split": 2,
+          "tab": 2,
+          "back": 2
+        },
+        "firstObservedRendererHooks": [
+          "onRendererWindow",
+          "reduceUI",
+          "decorateTerms",
+          "getTermProps"
+        ],
+        "actionSample": [
+          "CONFIG_LOAD",
+          "CONFIG_RELOAD",
+          "INIT",
+          "TERM_GROUP_REQUEST",
+          "UI_FONT_SMOOTHING_SET",
+          "SESSION_ADD",
+          "SESSION_RESIZE",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_SET_XTERM_TITLE",
+          "SESSION_REQUEST",
+          "SESSION_ADD",
+          "SESSION_RESIZE",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_SET_XTERM_TITLE",
+          "SESSION_RESIZE",
+          "TERM_GROUP_REQUEST",
+          "SESSION_ADD",
+          "SESSION_RESIZE",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_SET_XTERM_TITLE",
+          "UI_MOVE_TO",
+          "SESSION_SET_ACTIVE"
+        ]
+      },
+      "hys": {
+        "react": "19.2.8",
+        "devicePixelRatioByStage": {
+          "single": 1,
+          "split": 1,
+          "tab": 2,
+          "back": 2
+        },
+        "firstObservedRendererHooks": [
+          "onRendererWindow",
+          "decorateConfig",
+          "reduceUI",
+          "decorateTerms",
+          "getTermProps"
+        ],
+        "actionSample": [
+          "CONFIG_LOAD",
+          "INIT",
+          "TERM_GROUP_REQUEST",
+          "SESSION_ADD",
+          "SESSION_RESIZE",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_SET_XTERM_TITLE",
+          "UI_FONT_SMOOTHING_SET",
+          "SESSION_REQUEST",
+          "SESSION_ADD",
+          "SESSION_RESIZE",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_SET_XTERM_TITLE",
+          "SESSION_SET_ACTIVE",
+          "TERM_GROUP_REQUEST",
+          "SESSION_ADD",
+          "SESSION_RESIZE",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA",
+          "SESSION_PTY_DATA",
+          "SESSION_ADD_DATA"
+        ]
+      }
+    }
+  },
+  "keyboardComparison": [
+    {
+      "stage": "single",
+      "commands": [
+        "fixture:mark"
+      ],
+      "sessionCount": 1,
+      "active": 0,
+      "focused": 0,
+      "sizes": [
+        [
+          98,
+          27,
+          "Hys comparison"
+        ]
+      ],
+      "activeSize": [
+        98,
+        27
+      ],
+      "selection": "Selection check"
+    },
+    {
+      "stage": "split",
+      "commands": [
+        "fixture:mark",
+        "pane:splitRight"
+      ],
+      "sessionCount": 2,
+      "active": 1,
+      "focused": 1,
+      "sizes": [
+        [
+          47,
+          27,
+          "Hys comparison"
+        ],
+        [
+          47,
+          27,
+          "Hys comparison"
+        ]
+      ],
+      "activeSize": [
+        47,
+        27
+      ],
+      "selection": "Selection check"
+    },
+    {
+      "stage": "tab",
+      "commands": [
+        "fixture:mark",
+        "pane:splitRight",
+        "tab:new"
+      ],
+      "sessionCount": 3,
+      "active": 2,
+      "focused": 2,
+      "sizes": [
+        [
+          47,
+          27,
+          "Hys comparison"
+        ],
+        [
+          47,
+          27,
+          "Hys comparison"
+        ],
+        [
+          98,
+          27,
+          "Hys comparison"
+        ]
+      ],
+      "activeSize": [
+        98,
+        27
+      ],
+      "selection": "Selection check"
+    },
+    {
+      "stage": "back",
+      "commands": [
+        "fixture:mark",
+        "pane:splitRight",
+        "tab:new",
+        "tab:jump:1"
+      ],
+      "sessionCount": 3,
+      "active": 1,
+      "focused": 1,
+      "sizes": [
+        [
+          47,
+          27,
+          "Hys comparison"
+        ],
+        [
+          47,
+          27,
+          "Hys comparison"
+        ],
+        [
+          98,
+          27,
+          "Hys comparison"
+        ]
+      ],
+      "activeSize": [
+        47,
+        27
+      ],
+      "selection": "Selection check"
+    }
+  ]
+}

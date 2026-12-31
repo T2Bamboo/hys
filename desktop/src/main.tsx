@@ -1,26 +1,10 @@
-import { StrictMode } from "react"
-import { createRoot } from "react-dom/client"
-import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow"
+import {flushSync} from 'react-dom';
+import {createRoot} from 'react-dom/client';
+import App from './App';
+import {startTerminal} from './terminal/lib';
 
-import "./index.css"
-import App from "./App.tsx"
-import { PetOverlay } from "./components/pet-overlay.tsx"
-
-let isPetWindow = new URLSearchParams(window.location.search).get("window") === "pet"
-if (!isPetWindow) {
-  try {
-    isPetWindow = getCurrentWebviewWindow().label === "pet"
-  } catch {
-    isPetWindow = false
-  }
-}
-
-if (isPetWindow) {
-  document.documentElement.classList.add("pet-window")
-}
-
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    {isPetWindow ? <PetOverlay /> : <App />}
-  </StrictMode>
-)
+void startTerminal(() => {
+  const root = createRoot(document.getElementById('root')!);
+  // Subscribe to the store before a fast shell can send its first PTY chunk.
+  flushSync(() => root.render(<App />));
+});
