@@ -57,7 +57,7 @@ fn directory(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     fs::create_dir_all(root.join("plugins/local")).map_err(|e| e.to_string())?;
     let config = root.join("hyper.json");
     if !config.exists() {
-        fs::write(config, include_str!("../../src/terminal/defaults.json"))
+        fs::write(config, include_str!("../../src/config/defaults.json"))
             .map_err(|e| e.to_string())?;
     }
     Ok(root)

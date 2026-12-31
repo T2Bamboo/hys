@@ -2,11 +2,11 @@
 
 **Mục tiêu** — Chạy Hyper như một ứng dụng terminal trong `desktop/`. Mở Hys vào shell, dùng tab, chia pane, profile, phím tắt, plugin và theme theo cách người dùng Hyper đang dùng. Mã nguồn tham chiếu là `hyper/` tại commit `890a332e`. Bản Electron chạy thử trên máy là Hyper 3.4.1.
 
-**Trạng thái trên macOS** — Hys mở trực tiếp vào shell. Rust quản lý PTY, React và xterm hiển thị terminal. Zustand quản lý `ui`, `sessions` và `termGroups`. Plugin cũ có thể gọi `window.store.getState()`, `dispatch()` và `subscribe()`. Xem [store](../desktop/src/terminal/lib/store/configure-store.ts) và [lớp tích hợp hook](../desktop/src/terminal/lib/utils/hooks.ts).
+**Trạng thái trên macOS** — Hys mở trực tiếp vào shell. Rust quản lý PTY, React và xterm hiển thị terminal. Zustand quản lý `ui`, `sessions` và `termGroups`. Plugin cũ có thể gọi `window.store.getState()`, `dispatch()` và `subscribe()`. Xem [store](../desktop/src/store/configure-store.ts) và [lớp tích hợp hook](../desktop/src/plugins/hooks.ts).
 
 **Cách chạy** — Từ thư mục gốc, dùng `bun install`, sau đó `bun run dev`. Chọn **Plugins → Import Hyper Settings & Plugins** để nhập `hyper.json` hoặc phần cấu hình tĩnh trong `.hyper.js`. Hys sao lưu cấu hình hiện tại vào `hyper.before-import.json`. Mỗi lần nhập sẽ cập nhật bản sao này. Chọn **Hys → Settings…** để mở cấu hình Hys. Các lệnh khác nằm trong [README](../desktop/README.md).
 
-**Phạm vi tương thích** — Các gói CommonJS đáng tin cậy chạy trong WebView và có quyền truy cập phiên terminal. Rust cung cấp tệp gói và dependency, tối đa 8 MiB mỗi gói kèm dependency. Sau khi nhập, `useHyperPlugins` cho phép đọc gói đã cài bên Hyper nếu Hys thiếu gói đó. Plugin cần Node đầy đủ, addon native hoặc API Electron ngoài [các API đã hỗ trợ](../desktop/src/terminal/lib/utils/host.ts) vẫn cần port. Tệp cấu hình có logic JavaScript động cần xuất thành JSON trước khi nhập.
+**Phạm vi tương thích** — Các gói CommonJS đáng tin cậy chạy trong WebView và có quyền truy cập phiên terminal. Rust cung cấp tệp gói và dependency, tối đa 8 MiB mỗi gói kèm dependency. Sau khi nhập, `useHyperPlugins` cho phép đọc gói đã cài bên Hyper nếu Hys thiếu gói đó. Plugin cần Node đầy đủ, addon native hoặc API Electron ngoài [các API đã hỗ trợ](../desktop/src/plugins/host.ts) vẫn cần port. Tệp cấu hình có logic JavaScript động cần xuất thành JSON trước khi nhập.
 
 **Tiến độ trên máy này** — 77/79 mục đã đạt. Hai mục còn mở nằm ở phần 2 và phần 5.
 
@@ -14,9 +14,9 @@
 
 ### Kết quả đã kiểm tra
 
-- [Bộ test tương thích](../desktop/src/terminal/__tests__/compat.test.ts) chạy bằng `bun run test`. Các ca terminal kiểm tra CommonJS, profile, keymap, bảng màu, middleware, ba reducer, thứ tự ghi PTY, đóng pane, hai decorator React lồng nhau, chuyển tab và đóng thông báo. Bộ test toàn workspace đạt 29/29 ca terminal. Đã kiểm tra thứ tự gỡ và áp dụng hiệu ứng khi IPC của theme cũ hoàn tất chậm. Các ca hồi quy gồm sáu module React của host, PTY khi ẩn pane, menu chuột phải, mở thư mục, kiểm tra đích SSH và gắn lệnh với đúng phiên khi nhiều shell mở đồng thời.
+- [Bộ test tương thích](../desktop/src/tests/compat.test.ts) chạy bằng `bun run test`. Các ca terminal kiểm tra CommonJS, profile, keymap, bảng màu, middleware, ba reducer, thứ tự ghi PTY, đóng pane, hai decorator React lồng nhau, chuyển tab và đóng thông báo. Bộ test toàn workspace đạt 29/29 ca terminal. Đã kiểm tra thứ tự gỡ và áp dụng hiệu ứng khi IPC của theme cũ hoàn tất chậm. Các ca hồi quy gồm sáu module React của host, PTY khi ẩn pane, menu chuột phải, mở thư mục, kiểm tra đích SSH và gắn lệnh với đúng phiên khi nhiều shell mở đồng thời.
 - `cargo test --manifest-path desktop/src-tauri/Cargo.toml --bin hys --locked` đạt 9/9, gồm ca ánh xạ vật liệu và tắt hiệu ứng nền macOS. [Bài thử PTY](../desktop/src-tauri/src/terminal.rs) chạy shell thật, đổi kích thước sang 92 cột × 27 hàng, in tiếng Việt rồi thoát. Các ca khác kiểm tra biến môi trường, tham số shell, CWD có khoảng trắng và Unicode, đường dẫn bị xóa, thứ tự gói, bật/tắt, thay đổi cấu hình trong lúc cập nhật, khôi phục sau lỗi đổi thư mục và vòng đời cài/nâng/gỡ bằng npm offline.
-- `bun run typecheck` và ESLint cho `desktop/src/terminal` đạt. Dùng `bun run build --debug --bundles app` để tạo bản macOS debug.
+- `bun run typecheck` và ESLint cho `desktop/src` đạt. Dùng `bun run build --debug --bundles app` để tạo bản macOS debug.
 - Đã thử trên Hys.app với zsh, nhập cấu hình, mở lại ứng dụng, mở cửa sổ thứ hai, tạo tab, chia phải và dưới, đóng pane, tìm kiếm, nhấn Esc để gõ tiếp và nạp lại plugin. Hai theme ở mục 5 hiện trong danh sách plugin.
 - Đã chạy trực tiếp hai gói npm và so sánh toàn bộ kết quả `decorateConfig` với bộ nạp Hys bằng `deepStrictEqual`. Đảo thứ tự gói đổi nền từ `rgba(30, 29, 64, 0.8)` sang `#1E1D40`. Hai cách chạy khớp ở cả hai thứ tự.
 
@@ -39,7 +39,7 @@ Các ảnh trên ghi lại nội dung WebView và Electron trước khi sửa l�
 
 ### Kiểm tra bổ sung trên macOS
 
-[Bộ test runtime](../desktop/src/terminal/__tests__/runtime.test.ts) dùng IPC giả lập để kiểm tra thứ tự, lỗi và dữ liệu bị cắt giữa các gói. Các thao tác bên dưới đã chạy trên bản Tauri debug có định danh riêng `com.2noscript.hys.checks`, dùng plugin CommonJS thử và shell thật.
+[Bộ test runtime](../desktop/src/tests/runtime.test.ts) dùng IPC giả lập để kiểm tra thứ tự, lỗi và dữ liệu bị cắt giữa các gói. Các thao tác bên dưới đã chạy trên bản Tauri debug có định danh riêng `com.2noscript.hys.checks`, dùng plugin CommonJS thử và shell thật.
 
 | Ca thử | Kết quả quan sát |
 | --- | --- |
@@ -74,7 +74,7 @@ Các ảnh trên ghi lại nội dung WebView và Electron trước khi sửa l�
 
 ## 0. Chốt hành vi Hyper trước khi chuyển
 
-- [x] Đối chiếu `hyper/app/`, `hyper/lib/` và `hyper/PLUGINS.md` với [Rust entry point](../desktop/src-tauri/src/main.rs), [React entry point](../desktop/src/terminal/lib/index.tsx) và [cấu hình Tauri](../desktop/src-tauri/tauri.conf.json).
+- [x] Đối chiếu `hyper/app/`, `hyper/lib/` và `hyper/PLUGINS.md` với [Rust entry point](../desktop/src-tauri/src/main.rs), [React entry point](../desktop/src/main.tsx), [khởi động terminal](../desktop/src/app/start-terminal.ts) và [cấu hình Tauri](../desktop/src-tauri/tauri.conf.json).
 - [x] Lập danh sách 40 tên từ `hyper/app/plugins/extensions.ts` ở mục 4.
 - [x] Chạy Hyper gốc với thư mục cấu hình thử riêng. Ghi phiên bản hệ điều hành, shell, font, kích thước cửa sổ và tỉ lệ màn hình.
 - [x] Lập danh sách gói thực tế từ `plugins` và `localPlugins` của người dùng. Ghi tên, phiên bản hoặc commit, nguồn, thứ tự, dependency và các API Electron/Node được gọi. Cấu hình mặc định trong repo có hai danh sách trống.
@@ -85,13 +85,13 @@ Các ảnh trên ghi lại nội dung WebView và Electron trước khi sửa l�
 
 | Mã nguồn Hyper | Mã nguồn Hys | Vai trò |
 | --- | --- | --- |
-| `app/index.ts`, `app/ui/window.ts` | `desktop/src-tauri/src/main.rs`, `desktop/src/terminal/lib/menu.ts` | Vòng đời ứng dụng, cửa sổ, menu và phím tắt |
+| `app/index.ts`, `app/ui/window.ts` | `desktop/src-tauri/src/main.rs`, `desktop/src/app/menu.ts` | Vòng đời ứng dụng, cửa sổ, menu và phím tắt |
 | `app/session.ts`, `node-pty` | `desktop/src-tauri/src/terminal.rs` | Rust sở hữu PTY, shell, PID và tài nguyên của phiên |
-| `app/rpc.ts`, `lib/utils/rpc.ts` | Tauri commands, channel và adapter TypeScript | Giữ tên sự kiện và dữ liệu mà plugin quan sát |
-| `app/config.ts`, `app/plugins.ts` | `desktop/src-tauri/src/extensions.rs`, `desktop/src/terminal/lib/utils/config.ts` | Cấu hình, thứ tự gói, vòng đời và phục hồi |
-| `lib/components/`, `lib/store/`, `lib/utils/plugins.ts` | `desktop/src/terminal/lib/` | React, xterm, Zustand và decorator đồng bộ |
+| `app/rpc.ts`, `lib/utils/rpc.ts` | Tauri commands, channel và [RPC client](../desktop/src/runtime/rpc-client.ts) | Giữ tên sự kiện và dữ liệu mà plugin quan sát |
+| `app/config.ts`, `app/plugins.ts` | `desktop/src-tauri/src/extensions.rs`, `desktop/src/config/config.ts` | Cấu hình, thứ tự gói, vòng đời và phục hồi |
+| `lib/components/`, `lib/store/`, `lib/utils/plugins.ts` | [components](../desktop/src/components/), [store](../desktop/src/store/), [decorators](../desktop/src/plugins/decorators.tsx) | React, xterm, Zustand và decorator đồng bộ |
 
-- [x] Mở terminal mặc định qua [main.tsx](../desktop/src/main.tsx), [App.tsx](../desktop/src/App.tsx) và [main.rs](../desktop/src-tauri/src/main.rs).
+- [x] Mở terminal mặc định qua [main.tsx](../desktop/src/main.tsx), [app.tsx](../desktop/src/app/app.tsx) và [main.rs](../desktop/src-tauri/src/main.rs).
 - [x] Dùng định danh, thư mục dữ liệu và cấu hình cập nhật riêng của Hys. Kiểm tra cả đường dẫn updater trong Rust và React.
 - [x] Tạo PTY bằng Rust, thử `portable-pty` trước. Hỗ trợ shell mặc định, shell tùy chọn, tham số, thư mục làm việc, biến môi trường và shell dự phòng khi cấu hình lỗi.
 - [x] Tạo một mã phiên cho từng PTY, gắn phiên với cửa sổ sở hữu. Ánh xạ `new`, `data`, `resize`, `exit` và sự kiện `session add/data/exit` theo `hyper/app/ui/window.ts`.
@@ -116,13 +116,13 @@ Các ảnh trên ghi lại nội dung WebView và Electron trước khi sửa l�
 | Hạng mục | Kết quả trên HysChecks macOS 26.2 |
 | --- | --- |
 | Thư mục | Gửi thư mục qua `open -a` khi khởi động tạo đúng một tab. Gửi tiếp khi ứng dụng đang chạy và gọi RPC `open file` mở thêm mỗi lần một tab. Kiểm tra bằng `$PWD` trong ba shell, gồm tên có dấu tiếng Việt, khoảng trắng, `&` và `%`. Rust đặt CWD trực tiếp khi tạo PTY. |
-| SSH | [Bộ phân tích URL](../desktop/src/terminal/lib/utils/ssh-url.ts) vượt qua 12 nhóm kiểm thử từ `hyper/test/unit/ssh-url.test.ts`. Khởi động với một thư mục và hai URL SSH cho ba tab. Shell thử ghi lại đúng một lệnh cho mỗi đích, gồm IPv6 và cổng tùy chỉnh. Bài thử dừng ở dữ liệu ghi vào PTY. Đã thử riêng trường hợp các PTY trả dữ liệu sai thứ tự bằng IPC giả lập. |
+| SSH | [Bộ phân tích URL](../desktop/src/runtime/ssh-url.ts) vượt qua 12 nhóm kiểm thử từ `hyper/test/unit/ssh-url.test.ts`. Khởi động với một thư mục và hai URL SSH cho ba tab. Shell thử ghi lại đúng một lệnh cho mỗi đích, gồm IPv6 và cổng tùy chỉnh. Bài thử dừng ở dữ liệu ghi vào PTY. Đã thử riêng trường hợp các PTY trả dữ liệu sai thứ tự bằng IPC giả lập. |
 | Menu | Gọi callback của mẫu menu qua `decorateMenu`. **Shell → dev:VN → New Tab** mở đúng profile và thư mục, **Window → Select Tab → 1** quay lại tab đầu. Kiểm tra qua IPC giả lập cho thấy menu chuột phải hiện Copy khi có vùng chọn, luôn có Paste và Split Right, giải phóng menu sau khi đóng. |
 | Gõ tiếng Việt | Dùng bộ gõ Telex đơn giản của macOS trong bản Hys thử với zsh. Gõ `tieengs vieetj xin chaof dduowngf` cho kết quả `tiếng việt xin chào đường`. Đã thử Backspace và hai phím mũi tên khi sửa giữa dòng. Bài kiểm thử WebKit mô phỏng thay thế từ khi thêm dấu và gắn lại pane. |
 | Chọn, sao chép và dán | Chọn `Selection check` bằng xterm, sự kiện copy đưa đúng chuỗi vào `DataTransfer`. Phát sự kiện paste với hai dòng có tiếng Việt và đối chiếu đầu vào shell. Ca này dùng clipboard giả lập trong WebView. |
 | Tìm kiếm | Phát ⌘F, Enter hai lần, ⇧Enter rồi Esc trong WebView. Focus lần lượt vào ô tìm và về textarea của xterm. Vùng chọn đi từ dòng 1 sang 3 rồi trở về 1. |
 | Liên kết | Đặt `webLinksActivationKey` thành `meta`. Sự kiện chuột trên URL trong xterm phát 0 yêu cầu khi nhấp thường và 1 yêu cầu `open external` đúng URL khi ⌘+nhấp. Plugin thử ghi nhận RPC trước khi gọi trình duyệt. |
-| Phím tắt | So sánh từng khóa và giá trị trong `hyper/app/keymaps` và `desktop/src/terminal/keymaps` cho kết quả trùng 40/40 trên macOS, 41/41 trên Windows và 41/41 trên Linux. |
+| Phím tắt | So sánh từng khóa và giá trị trong `hyper/app/keymaps` và `desktop/src/config/keymaps` cho kết quả trùng 40/40 trên macOS, 41/41 trên Windows và 41/41 trên Linux. |
 
 Còn kiểm tra menu và clipboard hệ thống bằng thao tác trực tiếp, trình duyệt nhận liên kết, macOS chuyển URL SSH. Hys hỗ trợ mở thư mục và nhận URL SSH qua tham số khởi động. Việc đăng ký Hys làm ứng dụng SSH mặc định theo `defaultSSHApp` còn thiếu.
 
@@ -133,11 +133,11 @@ Còn kiểm tra menu và clipboard hệ thống bằng thao tác trực tiếp, 
 **Đối chiếu `hyper-pane@2.1.5` trên macOS** — Phía React 18.2.0 chạy decorator, hàm truyền props và reducer nhóm terminal của Hyper `890a332e` trong jsdom với component Term và Terms tối giản. Phía React 19.2.8 chạy cùng mã gói npm trong WebView Tauri, dùng xterm và Zustand. Bài thử phát sự kiện phím trong WebView và gọi lệnh tương ứng ở bộ thử React 18.
 
 - Cả 8 trạng thái khớp về số và nhãn pane, phiên đang chọn, chuỗi action đổi focus, kích thước nhóm gốc và trạng thái phóng to. Các bước gồm mở shell, chia dọc, Ctrl+Alt+1, Ctrl+Alt+→, ⌘Enter để phóng to, khôi phục, phóng to lần nữa và chia thêm pane. Bước cuối kiểm tra middleware tự khôi phục bố cục để hiện đủ ba pane.
-- Khi phóng to pane thứ hai, middleware của gói ghi dữ liệu cho pane thứ nhất đã tháo khỏi DOM. Gửi một dòng thử qua `session data` rồi khôi phục bố cục cho hai dòng ở bản cũ và một dòng sau khi sửa [đường ghi PTY](../desktop/src/terminal/lib/store/configure-store.ts).
-- Với decorator thử trả về một hàm từ callback ref, [lớp bọc React](../desktop/src/terminal/lib/utils/plugins.tsx) chuyển đủ 7 lần tháo component thành `onDecorated(null)` như Hyper. React 19 trước đó gọi hàm trả về 7 lần.
+- Khi phóng to pane thứ hai, middleware của gói ghi dữ liệu cho pane thứ nhất đã tháo khỏi DOM. Gửi một dòng thử qua `session data` rồi khôi phục bố cục cho hai dòng ở bản cũ và một dòng sau khi sửa [đường ghi PTY](../desktop/src/store/configure-store.ts).
+- Với decorator thử trả về một hàm từ callback ref, [lớp bọc React](../desktop/src/plugins/decorators.tsx) chuyển đủ 7 lần tháo component thành `onDecorated(null)` như Hyper. React 19 trước đó gọi hàm trả về 7 lần.
 
 - [x] Rust quản lý danh sách, phiên bản, bật/tắt, thứ tự và cập nhật gói. Tách gói người dùng khỏi dependencies dùng để build Hys.
-- [x] Nạp gói CommonJS gốc và dependency từ thư mục plugin qua Rust. Chạy `decorateConfig` và `onWindow` bằng [bộ nạp WebView](../desktop/src/terminal/lib/utils/loader.ts).
+- [x] Nạp gói CommonJS gốc và dependency từ thư mục plugin qua Rust. Chạy `decorateConfig` và `onWindow` bằng [bộ nạp WebView](../desktop/src/plugins/loader.ts).
 - [x] Chạy decorator React, reducer và middleware đồng bộ trong WebView. Tạo cầu nối cho `react`, `react-dom`, `hyper/component`, `hyper/notify`, `hyper/Notification` và `hyper/decorate`. Kiểm tra React 18 của Hyper với React 19 của Hys bằng gói thật.
 - [x] Kiểm kê `require('electron')`, `@electron/remote`, `window.require`, addon native và các lớp kế thừa. Với từng API, tái hiện hành vi cần dùng qua Rust hoặc ghi rõ gói đang bị chặn. Một tiến trình Node riêng chỉ giải quyết phần JavaScript phía ứng dụng.
 - [x] Phía cấu hình nạp `migrated-hyper3-config` trước nếu có, tiếp đến gói cài rồi gói local còn lại. Renderer nạp gói cài rồi gói local. Kiểm tra thứ tự với `hyper/app/plugins.ts` và `hyper/lib/utils/plugins.ts`.
@@ -148,11 +148,11 @@ Còn kiểm tra menu và clipboard hệ thống bằng thao tác trực tiếp, 
 
 Trong `hyper.json`, mảng `plugins` nhận tên npm, `name@version` hoặc `@scope/name#version`. Mảng `localPlugins` chỉ định thư mục con trong `plugins/local`. Hys lấy lần xuất hiện đầu tiên của mỗi tên trong từng mảng. Để tắt tạm, thêm tên gói vào `disabledPlugins` ở cấp gốc. Bỏ tên khỏi mảng này để bật lại. Để gỡ gói npm, xóa mục trong `plugins` rồi chọn **Plugins → Install / Update Plugins**. Hys đồng bộ thủ công qua lệnh này. Lịch cập nhật `autoUpdatePlugins` của Hyper còn thiếu.
 
-[Rust](../desktop/src-tauri/src/extensions.rs) cài vào thư mục tạm. [WebView](../desktop/src/terminal/lib/utils/config.ts) thử nạp các gói đang bật, kiểm tra `decorateKeymaps` và chạy `decorateConfig` cho từng profile. Rust kiểm tra lại cấu hình và cửa sổ yêu cầu trước khi đổi thư mục. Lỗi ở các bước này giữ bản đang dùng. Nếu quá trình bị ngắt giữa hai lần đổi tên, lần đọc tiếp theo khôi phục `plugins/.previous`. Các hook vòng đời và render chạy sau khi đổi bản, nên lỗi ở bước đó được báo riêng. Mã cấp module chạy trong WebView khi kiểm tra gói.
+[Rust](../desktop/src-tauri/src/extensions.rs) cài vào thư mục tạm. [WebView](../desktop/src/config/config.ts) thử nạp các gói đang bật, kiểm tra `decorateKeymaps` và chạy `decorateConfig` cho từng profile. Rust kiểm tra lại cấu hình và cửa sổ yêu cầu trước khi đổi thư mục. Lỗi ở các bước này giữ bản đang dùng. Nếu quá trình bị ngắt giữa hai lần đổi tên, lần đọc tiếp theo khôi phục `plugins/.previous`. Các hook vòng đời và render chạy sau khi đổi bản, nên lỗi ở bước đó được báo riêng. Mã cấp module chạy trong WebView khi kiểm tra gói.
 
 #### API Node và Electron đã đối chiếu
 
-Đối chiếu với `hyper/app/plugins.ts`, `hyper/lib/utils/plugins.ts` và `hyper/app/ui/window.ts`. [Cầu nối Hys](../desktop/src/terminal/lib/utils/host.ts) cung cấp các module dưới đây cho gói CommonJS. Hai theme thực tế ở mục 5 dùng `decorateConfig`. Riêng `hyper-transparent-dynamic` còn dùng `parse-color` → `color-convert` và `onWindow` → `setVibrancy('dark')`.
+Đối chiếu với `hyper/app/plugins.ts`, `hyper/lib/utils/plugins.ts` và `hyper/app/ui/window.ts`. [Cầu nối Hys](../desktop/src/plugins/host.ts) cung cấp các module dưới đây cho gói CommonJS. Hai theme thực tế ở mục 5 dùng `decorateConfig`. Riêng `hyper-transparent-dynamic` còn dùng `parse-color` → `color-convert` và `onWindow` → `setVibrancy('dark')`.
 
 | API | Hành vi trong Hys | Giới hạn đã xác định |
 | --- | --- | --- |
@@ -244,7 +244,7 @@ Cả 40 hook đạt các ca thử bên dưới trên Hys cho macOS. Đối chi�
 - [ ] So sánh từng gói thực tế với Hyper gốc bằng mẫu bên dưới. Mọi gói và hook bắt buộc phải đạt trước khi xác nhận tương thích.
 - [x] Thử nâng cấp và quay lại phiên bản trước với bản sao cấu hình, kiểm tra plugin, theme và profile sau khi mở lại.
 
-**Khởi động lần đầu trên máy hiện tại** — Đưa gói debug `HysFirstLaunch.app` ra thư mục tạm, dùng định danh thử riêng và đặt `PATH` chỉ gồm các thư mục hệ thống. Ứng dụng tạo `hyper.json` trùng từng byte với [cấu hình mặc định](../desktop/src/terminal/defaults.json). Zsh chạy tương tác trong PTY 140 × 44, nhận `TERM_PROGRAM=Hys` và `TERM=xterm-256color`. Mở lần hai với đối số tương đối `Kiểm tra` cho đúng thư mục. Profile giữ nguyên sau khi thoát.
+**Khởi động lần đầu trên máy hiện tại** — Đưa gói debug `HysFirstLaunch.app` ra thư mục tạm, dùng định danh thử riêng và đặt `PATH` chỉ gồm các thư mục hệ thống. Ứng dụng tạo `hyper.json` trùng từng byte với [cấu hình mặc định](../desktop/src/config/defaults.json). Zsh chạy tương tác trong PTY 140 × 44, nhận `TERM_PROGRAM=Hys` và `TERM=xterm-256color`. Mở lần hai với đối số tương đối `Kiểm tra` cho đúng thư mục. Profile giữ nguyên sau khi thoát.
 
 Trên cùng bản đóng gói, chạy chung hai theme và `hyper-pane` từ bản sao thư mục npm. Giá trị cấu hình nền `rgba(30, 29, 64, 0.8)` và con trỏ `#FAD000` khớp trong cả 5 trạng thái. Hai nhãn pane hiện sau khi chia, chuyển thành ký hiệu phóng to, rồi trở lại khi khôi phục. Nạp lại plugin giữ nguyên UID của phiên đang chọn và cả hai nhãn.
 
