@@ -5,6 +5,8 @@ import {changeExtensions, reload} from '../../config/config';
 import {listCatalog, preview, useExtensions, type Catalog, type Preview} from '../../plugins/manager';
 import type {SettingsTask} from './settings-dialog';
 
+const HYS_PLUGIN_REPO = 'T2Bamboo/hys-plugins';
+
 function PluginSwitch({label, checked, disabled, toggle}: {
   label: string;
   checked: boolean;
@@ -62,9 +64,9 @@ export function PluginSettings({busy, perform}: {busy: boolean; perform: Setting
           <strong>No plugins installed</strong>
         </div>
         <button className="primary" onClick={() => {
-          setRepo('2noScript/hys-plugins');
+          setRepo(HYS_PLUGIN_REPO);
           setRef('');
-          browse('2noScript/hys-plugins', '');
+          browse(HYS_PLUGIN_REPO, '');
         }}>Browse Hys plugins</button>
       </section>}
       {(['script', 'theme'] as const).map(kind => {

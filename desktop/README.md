@@ -13,15 +13,15 @@ Choose a profile under **Shell** on macOS or **File** on Windows and Linux to op
 
 The desktop executable accepts directory paths and `ssh://user@host:port` URLs. Each opens its own tab. For example, from the repository root after a macOS debug build, run `open -a "$PWD/desktop/src-tauri/target/debug/bundle/macos/Hys.app" "$PWD"` to open the project directory. Hys passes the directory directly to the PTY and sends SSH commands after the new shell produces its first output.
 
-Click the gear or press ⌘, to open **Settings**. In **General → Workspace**, use **Choose folder…** to set the starting directory for new windows or **Reset** to use your home directory. Explicit launch paths and profile-specific folders take priority. Tabs and splits inherit the active directory for the same profile when `preserveCWD` is enabled. Choose **Open hys.json** to edit `hys.json` in `~/Library/Application Support/com.2noscript.hys/`. Select **Plugins → Manage Plugins & Themes…** (⇧⌘U) to preview a public GitHub repository or a local folder. Enter `2noScript/hys-plugins` and choose **Browse repo** to select a script or theme. Preview and install the package. Open **Settings → Plugins** to toggle scripts and themes. Enabling a theme replaces the active one. Scripts execute JavaScript inside the WebView with access to terminal sessions. Install code you trust.
+Click the gear or press ⌘, to open **Settings**. In **General → Workspace**, use **Choose folder…** to set the starting directory for new windows or **Reset** to use your home directory. Explicit launch paths and profile-specific folders take priority. Tabs and splits inherit the active directory for the same profile when `preserveCWD` is enabled. Choose **Open hys.json** to edit `hys.json` in `~/Library/Application Support/com.2noscript.hys/`. Select **Plugins → Manage Plugins & Themes…** (⇧⌘U) to preview a public GitHub repository or a local folder. Enter `T2Bamboo/hys-plugins` and choose **Browse repo** to select a script or theme. Preview and install the package. Open **Settings → Plugins** to toggle scripts and themes. Enabling a theme replaces the active one. Scripts execute JavaScript inside the WebView with access to terminal sessions. Install code you trust.
 
-A single [plugin catalog](https://github.com/2noScript/hys-plugins/blob/main/plugin.json) can publish multiple packages. The CLI reads each item’s kind.
+A single [plugin catalog](https://github.com/T2Bamboo/hys-plugins/blob/main/plugin.json) can publish multiple packages. The CLI reads each item’s kind.
 
 ```sh
-hys plugin list 2noScript/hys-plugins
-hys plugin add 2noScript/hys-plugins --name hys-status
-hys plugin add 2noScript/hys-plugins --name hys-midnight
-hys theme use 2noScript/hys-plugins --name hys-midnight
+hys plugin list T2Bamboo/hys-plugins
+hys plugin add T2Bamboo/hys-plugins --name hys-status
+hys plugin add T2Bamboo/hys-plugins --name hys-midnight
+hys theme use T2Bamboo/hys-plugins --name hys-midnight
 ```
 
 The CLI and app share `hys.json` and `hys.lock`. Run `hys config path` to find the profile, `hys sync --locked` to restore pinned versions, or `hys rollback` to undo the last change. See the [CLI setup, plugin examples and API](../docs/hys-extensions.md).

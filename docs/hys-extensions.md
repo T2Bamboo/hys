@@ -1,28 +1,28 @@
 # Thiết kế hệ thống plugin Hys
 
-Một tác giả quản lý nhiều script và theme trong một repo GitHub công khai. Người dùng chọn gói bằng `--name`. Hys đọc `items[].kind`, tải riêng tệp đầu vào và lưu phiên bản cho từng gói. Kho đang dùng là [2noScript/hys-plugins](https://github.com/2noScript/hys-plugins).
+Một tác giả quản lý nhiều script và theme trong một repo GitHub công khai. Người dùng chọn gói bằng `--name`. Hys đọc `items[].kind`, tải riêng tệp đầu vào và lưu phiên bản cho từng gói. Kho đang dùng là [T2Bamboo/hys-plugins](https://github.com/T2Bamboo/hys-plugins).
 
 ## 1. Cài đặt và quản lý
 
 ```sh
-hys plugin list 2noScript/hys-plugins
-hys preview 2noScript/hys-plugins --name hys-status
-hys plugin add 2noScript/hys-plugins --name hys-status
-hys plugin add 2noScript/hys-plugins --name hys-midnight
-hys theme use 2noScript/hys-plugins --name hys-midnight
+hys plugin list T2Bamboo/hys-plugins
+hys preview T2Bamboo/hys-plugins --name hys-status
+hys plugin add T2Bamboo/hys-plugins --name hys-status
+hys plugin add T2Bamboo/hys-plugins --name hys-midnight
+hys theme use T2Bamboo/hys-plugins --name hys-midnight
 hys plugin list
 ```
 
-Trong **Settings ⚙ → Plugins** hoặc **Plugins → Manage Plugins & Themes…** (⇧⌘U), nhập `2noScript/hys-plugins`, chọn **Browse repo** rồi **Preview → Install** ở gói muốn dùng. Có thể nhập thẳng ID vào ô **Plugin ID**. Script được bật sau khi cài. Dùng công tắc trong **Scripts** hoặc **Themes** để bật, tắt từng gói. Bật theme mới sẽ thay thế theme hiện tại. Tắt theme đang dùng để quay lại giao diện mặc định. Thử lệnh **Plugins → status.show** để xem thông báo.
+Trong **Settings ⚙ → Plugins** hoặc **Plugins → Manage Plugins & Themes…** (⇧⌘U), nhập `T2Bamboo/hys-plugins`, chọn **Browse repo** rồi **Preview → Install** ở gói muốn dùng. Có thể nhập thẳng ID vào ô **Plugin ID**. Script được bật sau khi cài. Dùng công tắc trong **Scripts** hoặc **Themes** để bật, tắt từng gói. Bật theme mới sẽ thay thế theme hiện tại. Tắt theme đang dùng để quay lại giao diện mặc định. Thử lệnh **Plugins → status.show** để xem thông báo.
 
 | Thao tác | Lệnh |
 | --- | --- |
-| Liệt kê gói của tác giả ở một tag | `hys plugin list 2noScript/hys-plugins --ref v1.0.0` |
+| Liệt kê gói của tác giả ở một tag | `hys plugin list T2Bamboo/hys-plugins --ref v1.0.0` |
 | Liệt kê gói trên máy | `hys plugin list` |
-| Tắt hoặc bật lại script | `hys plugin disable 2noScript/hys-plugins --name hys-status` hoặc `enable` |
-| Cập nhật đúng một gói | `hys plugin update 2noScript/hys-plugins --name hys-midnight` |
+| Tắt hoặc bật lại script | `hys plugin disable T2Bamboo/hys-plugins --name hys-status` hoặc `enable` |
+| Cập nhật đúng một gói | `hys plugin update T2Bamboo/hys-plugins --name hys-midnight` |
 | Cập nhật tất cả gói đã cài | `hys plugin update` |
-| Gỡ đúng một gói | `hys plugin remove 2noScript/hys-plugins --name hys-status` |
+| Gỡ đúng một gói | `hys plugin remove T2Bamboo/hys-plugins --name hys-status` |
 | Dùng lại giao diện mặc định | `hys theme use default` |
 | Khôi phục theo bản khóa | `hys sync --locked` |
 | Hoàn tác lần thay đổi gần nhất | `hys rollback` |
@@ -43,7 +43,7 @@ hys-plugins/
     └── theme.json
 ```
 
-Hys dùng mô hình danh mục gồm thông tin tác giả ở cấp repo và danh sách `items` như trong [manifest Script-Frame](https://github.com/Script-Frame/sframe-plugin-character/blob/main/plugin.json). Hys bổ sung phiên bản từng gói để tác giả có thể phát hành một script độc lập với các theme. [Manifest Hys đang dùng](https://github.com/2noScript/hys-plugins/blob/main/plugin.json)
+Hys dùng mô hình danh mục gồm thông tin tác giả ở cấp repo và danh sách `items` như trong [manifest Script-Frame](https://github.com/Script-Frame/sframe-plugin-character/blob/main/plugin.json). Hys bổ sung phiên bản từng gói để tác giả có thể phát hành một script độc lập với các theme. [Manifest Hys đang dùng](https://github.com/T2Bamboo/hys-plugins/blob/main/plugin.json)
 
 ```json
 {
@@ -54,7 +54,7 @@ Hys dùng mô hình danh mục gồm thông tin tác giả ở cấp repo và da
   "version": "1.0.0",
   "kind": "plugins_pack",
   "api_version": 1,
-  "repository": "https://github.com/2noScript/hys-plugins",
+  "repository": "https://github.com/T2Bamboo/hys-plugins",
   "author": {
     "name": "2noScript",
     "github": "2noScript",
@@ -132,7 +132,7 @@ flowchart TD
 
 ## 4. Cấu hình và lưu trữ
 
-Định danh đầy đủ là `owner/repo#id`. Hai tác giả cùng đặt tên `status` có hai bản cài riêng. Cùng một tác giả có thể khóa hai gói tại hai commit khác nhau. `hys plugin remove 2noScript/hys-plugins#hys-status` tương đương dùng `--name hys-status`.
+Định danh đầy đủ là `owner/repo#id`. Hai tác giả cùng đặt tên `status` có hai bản cài riêng. Cùng một tác giả có thể khóa hai gói tại hai commit khác nhau. `hys plugin remove T2Bamboo/hys-plugins#hys-status` tương đương dùng `--name hys-status`.
 
 ```json
 {
@@ -141,9 +141,9 @@ flowchart TD
   "profiles": [{"name":"default","settings":{}}],
   "defaultProfile": "default",
   "keymaps": {"status.show":"command+shift+i"},
-  "plugins": [{"repo":"2noscript/hys-plugins","name":"hys-status","enabled":true}],
-  "themes": [{"repo":"2noscript/hys-plugins","name":"hys-midnight","enabled":true}],
-  "theme": "2noscript/hys-plugins#hys-midnight"
+  "plugins": [{"repo":"t2bamboo/hys-plugins","name":"hys-status","enabled":true}],
+  "themes": [{"repo":"t2bamboo/hys-plugins","name":"hys-midnight","enabled":true}],
+  "theme": "t2bamboo/hys-plugins#hys-midnight"
 }
 ```
 
@@ -196,7 +196,7 @@ Từ gốc Hys, chạy `bun install` và `bun run build --debug --bundles app`. 
 ```sh
 mkdir -p "$HOME/.local/bin"
 ln -s "$PWD/desktop/src-tauri/target/debug/bundle/macos/Hys.app/Contents/MacOS/hys" "$HOME/.local/bin/hys"
-git clone https://github.com/2noScript/hys-plugins.git plugins
+git clone https://github.com/T2Bamboo/hys-plugins.git plugins
 hys config path
 ```
 
@@ -227,7 +227,7 @@ Nếu đã cài Hys Status từ repo riêng, tắt bản đó bằng `hys plugin
 
 - [x] Mở **Browse repo** trong Hys.app, chọn Hys Midnight trong danh mục trên GitHub và xem trước màu nền.
 
-- [x] Duyệt danh mục `2noScript/hys-plugins`, cài riêng hai item, đối chiếu từng entry với commit công khai và thử gỡ rồi hoàn tác.
+- [x] Duyệt danh mục `T2Bamboo/hys-plugins`, cài riêng hai item, đối chiếu từng entry với commit công khai và thử gỡ rồi hoàn tác.
 - [x] Chặn mạng cho Hys.app và kiểm tra `status.show` cùng nền Midnight `#252525` từ hai item thuộc cùng repo.
 - [x] Thử ID trùng, đường dẫn sai, thiếu tên, loại gói sai và cập nhật một gói độc lập trong kiểm thử Rust.
 
